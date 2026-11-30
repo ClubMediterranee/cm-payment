@@ -58,7 +58,8 @@ The application will be available at `https://cm-payment:4003` with SSL enabled 
 
 ### Environment Variables
 
-The application uses `dotenv-flow` to load environment configurations from the `config/` directory:
+The application uses `dotenv-flow` to load environment configurations from the `config/` directory.
+`APP_ENV_LEVEL` (`development` by default) picks the file, whatever `NODE_ENV` is:
 
 - `config/.env` - Default configuration
 - `config/.env.development` - Development environment
