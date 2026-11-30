@@ -34,6 +34,9 @@ const logMaxWaitReached =
       elapsed_ms: elapsedMs,
     });
 
+/** A timed out redirect request may have been processed: sending it again could start a second DTMF redirect. */
+const isNotGatewayTimeout = (error: unknown) => (error as { status?: number })?.status !== 504;
+
 const MANUAL_CONNECTION_TYPE = 'Manual';
 
 @Service()
@@ -141,6 +144,7 @@ export class PaymentRedirectService {
       {
         attempts: settings.dtmf_redirect_retry_attempts,
         delay: settings.dtmf_redirect_retry_delay_ms,
+        shouldRetry: isNotGatewayTimeout,
         onMaxWaitReached: logMaxWaitReached('dtmf_redirect_retry', paymentId),
       },
     );

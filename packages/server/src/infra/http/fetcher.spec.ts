@@ -136,14 +136,14 @@ describe('fetcher', () => {
     );
   });
 
-  it('gives the payment notify a longer timeout than the other calls', async () => {
+  it('gives the writes a longer timeout than the other calls', async () => {
     await fetcher({ url: '/v1/payments/123/notify', method: 'POST' });
-    await fetcher({ url: '/v1/payments', method: 'POST' });
+    await fetcher({ url: '/v0/payments/123/status', method: 'GET' });
 
-    const [[notify], [create]] = mockHttpClient.fetch.mock.calls;
+    const [[notify], [status]] = mockHttpClient.fetch.mock.calls;
 
     expect(notify.timeout).toBe(20000);
-    expect(create).not.toHaveProperty('timeout');
+    expect(status).not.toHaveProperty('timeout');
   });
 
   it('should use empty params object when params not provided', async () => {
