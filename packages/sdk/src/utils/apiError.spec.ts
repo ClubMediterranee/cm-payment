@@ -6,13 +6,13 @@ describe('getErrorMessage', () => {
     const error = new CapsApiError('UNAVAILABLE_FLIGHT_SEAT', 409);
 
     expect(getErrorMessage(defaultContent, error)).toBe(
-      defaultContent.errors.UNAVAILABLE_FLIGHT_SEAT,
+      defaultContent.errors.codes.UNAVAILABLE_FLIGHT_SEAT,
     );
   });
 
   it('uses the wording provided by the consumer', () => {
     const content = mergeContent(defaultContent, {
-      errors: { PRICE_INAPPLICABLE: "Le prix n'est plus disponible." },
+      errors: { codes: { PRICE_INAPPLICABLE: "Le prix n'est plus disponible." } },
     });
 
     expect(getErrorMessage(content, new CapsApiError('PRICE_INAPPLICABLE', 409))).toBe(
@@ -22,7 +22,7 @@ describe('getErrorMessage', () => {
 
   it('maps a new code as soon as the consumer provides its wording', () => {
     const content = mergeContent(defaultContent, {
-      errors: { PAYMENT_ALREADY_DONE: 'This booking is already paid.' },
+      errors: { codes: { PAYMENT_ALREADY_DONE: 'This booking is already paid.' } },
     });
 
     expect(getErrorMessage(content, new CapsApiError('PAYMENT_ALREADY_DONE', 409))).toBe(
@@ -43,7 +43,7 @@ describe('toFlowError', () => {
   it('builds the flow error sent to the host', () => {
     expect(toFlowError(defaultContent, new CapsApiError('INVALID_AMOUNT', 400))).toEqual({
       code: 'INVALID_AMOUNT',
-      message: defaultContent.errors.INVALID_AMOUNT,
+      message: defaultContent.errors.codes.INVALID_AMOUNT,
     });
   });
 

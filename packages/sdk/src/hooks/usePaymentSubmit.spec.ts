@@ -177,7 +177,7 @@ describe('usePaymentSubmit', () => {
       name: 'error',
       data: {
         code: 'UNAVAILABLE_ACCOMMODATION',
-        message: defaultContent.errors.UNAVAILABLE_ACCOMMODATION,
+        message: defaultContent.errors.codes.UNAVAILABLE_ACCOMMODATION,
       },
     });
   });

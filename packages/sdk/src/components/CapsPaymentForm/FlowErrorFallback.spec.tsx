@@ -34,11 +34,13 @@ describe('FlowErrorFallback', () => {
     await waitFor(() =>
       expect(onError).toHaveBeenCalledWith({
         code: 'PRICE_INAPPLICABLE',
-        message: defaultContent.errors.PRICE_INAPPLICABLE,
+        message: defaultContent.errors.codes.PRICE_INAPPLICABLE,
       }),
     );
 
     rerender(<FlowErrorFallback error={error} resetErrorBoundary={vi.fn()} />);
-    expect(getByRole('alert').textContent).toContain(defaultContent.errors.PRICE_INAPPLICABLE);
+    expect(getByRole('alert').textContent).toContain(
+      defaultContent.errors.codes.PRICE_INAPPLICABLE,
+    );
   });
 });

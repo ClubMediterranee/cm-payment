@@ -2177,7 +2177,7 @@
   },
   {
     "status": "published",
-    "key": "errors.UNAUTHORIZED",
+    "key": "errors.codes.UNAUTHORIZED",
     "type": "string",
     "context": null,
     "translations": [
@@ -2193,7 +2193,7 @@
   },
   {
     "status": "published",
-    "key": "errors.INVALID_PROPOSAL_CRITERIA",
+    "key": "errors.codes.INVALID_PROPOSAL_CRITERIA",
     "type": "string",
     "context": null,
     "translations": [
@@ -2209,7 +2209,7 @@
   },
   {
     "status": "published",
-    "key": "errors.INVALID_PASSPORT_EXPIRATION_DATE",
+    "key": "errors.codes.INVALID_PASSPORT_EXPIRATION_DATE",
     "type": "string",
     "context": null,
     "translations": [
@@ -2225,7 +2225,7 @@
   },
   {
     "status": "published",
-    "key": "errors.MISSING_PASSPORT_EXPIRATION_DATE",
+    "key": "errors.codes.MISSING_PASSPORT_EXPIRATION_DATE",
     "type": "string",
     "context": null,
     "translations": [
@@ -2241,7 +2241,7 @@
   },
   {
     "status": "published",
-    "key": "errors.PRICE_INAPPLICABLE",
+    "key": "errors.codes.PRICE_INAPPLICABLE",
     "type": "string",
     "context": null,
     "translations": [
@@ -2257,7 +2257,7 @@
   },
   {
     "status": "published",
-    "key": "errors.UNAVAILABLE_PROMOTION",
+    "key": "errors.codes.UNAVAILABLE_PROMOTION",
     "type": "string",
     "context": null,
     "translations": [
@@ -2273,7 +2273,7 @@
   },
   {
     "status": "published",
-    "key": "errors.UNAVAILABLE_FLIGHT_SEAT",
+    "key": "errors.codes.UNAVAILABLE_FLIGHT_SEAT",
     "type": "string",
     "context": null,
     "translations": [
@@ -2289,7 +2289,7 @@
   },
   {
     "status": "published",
-    "key": "errors.UNAVAILABLE_ACCOMMODATION",
+    "key": "errors.codes.UNAVAILABLE_ACCOMMODATION",
     "type": "string",
     "context": null,
     "translations": [
@@ -2305,7 +2305,7 @@
   },
   {
     "status": "published",
-    "key": "errors.TRANSPORTATION_EXPIRED",
+    "key": "errors.codes.TRANSPORTATION_EXPIRED",
     "type": "string",
     "context": null,
     "translations": [
@@ -2321,7 +2321,7 @@
   },
   {
     "status": "published",
-    "key": "errors.FLIGHT_AVAILABILITY_EXPIRED",
+    "key": "errors.codes.FLIGHT_AVAILABILITY_EXPIRED",
     "type": "string",
     "context": null,
     "translations": [
@@ -2337,7 +2337,7 @@
   },
   {
     "status": "published",
-    "key": "errors.INVALID_AMOUNT",
+    "key": "errors.codes.INVALID_AMOUNT",
     "type": "string",
     "context": null,
     "translations": [
@@ -2353,7 +2353,7 @@
   },
   {
     "status": "published",
-    "key": "errors.INVALID_PROPOSITION",
+    "key": "errors.codes.INVALID_PROPOSITION",
     "type": "string",
     "context": null,
     "translations": [
@@ -2369,7 +2369,7 @@
   },
   {
     "status": "published",
-    "key": "errors.SAME_DOCUMENT_NUMBER",
+    "key": "errors.codes.SAME_DOCUMENT_NUMBER",
     "type": "string",
     "context": null,
     "translations": [
@@ -2385,7 +2385,7 @@
   },
   {
     "status": "published",
-    "key": "errors.UNAUTHORIZED_BOOKING_DELETION",
+    "key": "errors.codes.UNAUTHORIZED_BOOKING_DELETION",
     "type": "string",
     "context": null,
     "translations": [
@@ -2401,7 +2401,7 @@
   },
   {
     "status": "published",
-    "key": "errors.FORBIDDEN_BOOKING_DELETION",
+    "key": "errors.codes.FORBIDDEN_BOOKING_DELETION",
     "type": "string",
     "context": null,
     "translations": [
@@ -2417,7 +2417,7 @@
   },
   {
     "status": "published",
-    "key": "errors.AUTHORIZATION_ERROR",
+    "key": "errors.codes.AUTHORIZATION_ERROR",
     "type": "string",
     "context": null,
     "translations": [
@@ -2433,7 +2433,7 @@
   },
   {
     "status": "published",
-    "key": "errors.OPTION_NOT_AUTHORIZED",
+    "key": "errors.codes.OPTION_NOT_AUTHORIZED",
     "type": "string",
     "context": null,
     "translations": [
@@ -2449,7 +2449,7 @@
   },
   {
     "status": "published",
-    "key": "errors.OFFER_INAPPLICABLE",
+    "key": "errors.codes.OFFER_INAPPLICABLE",
     "type": "string",
     "context": null,
     "translations": [
@@ -2465,7 +2465,7 @@
   },
   {
     "status": "published",
-    "key": "errors.CHILDREN_AGE_CATEGORY_CHANGE",
+    "key": "errors.codes.CHILDREN_AGE_CATEGORY_CHANGE",
     "type": "string",
     "context": null,
     "translations": [
@@ -2481,7 +2481,7 @@
   },
   {
     "status": "published",
-    "key": "errors.NO_COMMISSION_CALCULATION",
+    "key": "errors.codes.NO_COMMISSION_CALCULATION",
     "type": "string",
     "context": null,
     "translations": [
@@ -2497,7 +2497,7 @@
   },
   {
     "status": "published",
-    "key": "errors.MISSING_RELATED_SERVICE",
+    "key": "errors.codes.MISSING_RELATED_SERVICE",
     "type": "string",
     "context": null,
     "translations": [
@@ -2513,7 +2513,7 @@
   },
   {
     "status": "published",
-    "key": "errors.MISSING_INCLUDED_TRANSFER_INFORMATION",
+    "key": "errors.codes.MISSING_INCLUDED_TRANSFER_INFORMATION",
     "type": "string",
     "context": null,
     "translations": [
@@ -2529,7 +2529,7 @@
   },
   {
     "status": "published",
-    "key": "errors.NO_SERVICE_IN_OPTION",
+    "key": "errors.codes.NO_SERVICE_IN_OPTION",
     "type": "string",
     "context": null,
     "translations": [
@@ -2545,7 +2545,7 @@
   },
   {
     "status": "published",
-    "key": "errors.BOOKING_NOT_VALIDATED",
+    "key": "errors.codes.BOOKING_NOT_VALIDATED",
     "type": "string",
     "context": null,
     "translations": [
@@ -2561,7 +2561,7 @@
   },
   {
     "status": "published",
-    "key": "errors.BIRTHDATE_CHANGED_AFTER_OPTION_CREATION",
+    "key": "errors.codes.BIRTHDATE_CHANGED_AFTER_OPTION_CREATION",
     "type": "string",
     "context": null,
     "translations": [
@@ -2577,7 +2577,7 @@
   },
   {
     "status": "published",
-    "key": "errors.FORBIDDEN",
+    "key": "errors.codes.FORBIDDEN",
     "type": "string",
     "context": null,
     "translations": [
@@ -2593,7 +2593,7 @@
   },
   {
     "status": "published",
-    "key": "errors.NOT_FOUND",
+    "key": "errors.codes.NOT_FOUND",
     "type": "string",
     "context": null,
     "translations": [
@@ -2609,7 +2609,7 @@
   },
   {
     "status": "published",
-    "key": "errors.GONE",
+    "key": "errors.codes.GONE",
     "type": "string",
     "context": null,
     "translations": [

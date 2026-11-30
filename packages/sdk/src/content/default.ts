@@ -239,40 +239,43 @@ export const defaultContent: Content = {
     title: 'Unable to display the payment form',
     retry: 'Try again',
     default: 'An error occurred, please try again later.',
-    UNAUTHORIZED: 'Your session has expired. Please log in again.',
-    INVALID_PROPOSAL_CRITERIA:
-      'The criteria of this proposal are no longer valid. Please request a new one.',
-    INVALID_PASSPORT_EXPIRATION_DATE: "A passport expires too close to the stay's departure date.",
-    MISSING_PASSPORT_EXPIRATION_DATE: 'A passport expiration date is missing.',
-    PRICE_INAPPLICABLE: 'The price of this proposal is no longer available.',
-    UNAVAILABLE_PROMOTION: 'The promotion is no longer available.',
-    UNAVAILABLE_FLIGHT_SEAT: 'Some flight seats are no longer available.',
-    UNAVAILABLE_ACCOMMODATION: 'Some accommodations are no longer available.',
-    FLIGHT_AVAILABILITY_EXPIRED: 'The flight is no longer available.',
-    TRANSPORTATION_EXPIRED: 'The selected transportation has expired. Please refresh it.',
-    INVALID_AMOUNT: 'The amount does not match the expected amount.',
-    INVALID_PROPOSITION: 'This proposal is no longer valid. Please request a new one.',
-    SAME_DOCUMENT_NUMBER: 'This document number has already been used for another traveller.',
-    UNAUTHORIZED_BOOKING_DELETION:
-      'A booking has already been made from this proposal and cannot be replaced.',
-    FORBIDDEN_BOOKING_DELETION:
-      'A booking has already been made from this proposal and cannot be replaced.',
-    AUTHORIZATION_ERROR: 'You are not authorized to access the booking system.',
-    OPTION_NOT_AUTHORIZED: 'This option is not available with the current promotion.',
-    OFFER_INAPPLICABLE: 'The reduction amount cannot be applied.',
-    CHILDREN_AGE_CATEGORY_CHANGE: 'At least one child changes age category during the stay.',
-    NO_COMMISSION_CALCULATION: 'Your network or agency has no commission calculation settings.',
-    MISSING_RELATED_SERVICE:
-      'At least one service requires another related service to be purchased.',
-    MISSING_INCLUDED_TRANSFER_INFORMATION:
-      'The information about the included transfer is missing.',
-    NO_SERVICE_IN_OPTION: 'There is no service in option to pay in this booking.',
-    BOOKING_NOT_VALIDATED: 'The booking must be validated before paying for services in option.',
-    BIRTHDATE_CHANGED_AFTER_OPTION_CREATION:
-      "A traveller's birthdate has been modified since the option was created.",
-    FORBIDDEN: 'You are not allowed to make this payment.',
-    NOT_FOUND: 'The booking or the proposal could not be found.',
-    GONE: 'This payment is no longer available.',
+    codes: {
+      UNAUTHORIZED: 'Your session has expired. Please log in again.',
+      INVALID_PROPOSAL_CRITERIA:
+        'The criteria of this proposal are no longer valid. Please request a new one.',
+      INVALID_PASSPORT_EXPIRATION_DATE:
+        "A passport expires too close to the stay's departure date.",
+      MISSING_PASSPORT_EXPIRATION_DATE: 'A passport expiration date is missing.',
+      PRICE_INAPPLICABLE: 'The price of this proposal is no longer available.',
+      UNAVAILABLE_PROMOTION: 'The promotion is no longer available.',
+      UNAVAILABLE_FLIGHT_SEAT: 'Some flight seats are no longer available.',
+      UNAVAILABLE_ACCOMMODATION: 'Some accommodations are no longer available.',
+      FLIGHT_AVAILABILITY_EXPIRED: 'The flight is no longer available.',
+      TRANSPORTATION_EXPIRED: 'The selected transportation has expired. Please refresh it.',
+      INVALID_AMOUNT: 'The amount does not match the expected amount.',
+      INVALID_PROPOSITION: 'This proposal is no longer valid. Please request a new one.',
+      SAME_DOCUMENT_NUMBER: 'This document number has already been used for another traveller.',
+      UNAUTHORIZED_BOOKING_DELETION:
+        'A booking has already been made from this proposal and cannot be replaced.',
+      FORBIDDEN_BOOKING_DELETION:
+        'A booking has already been made from this proposal and cannot be replaced.',
+      AUTHORIZATION_ERROR: 'You are not authorized to access the booking system.',
+      OPTION_NOT_AUTHORIZED: 'This option is not available with the current promotion.',
+      OFFER_INAPPLICABLE: 'The reduction amount cannot be applied.',
+      CHILDREN_AGE_CATEGORY_CHANGE: 'At least one child changes age category during the stay.',
+      NO_COMMISSION_CALCULATION: 'Your network or agency has no commission calculation settings.',
+      MISSING_RELATED_SERVICE:
+        'At least one service requires another related service to be purchased.',
+      MISSING_INCLUDED_TRANSFER_INFORMATION:
+        'The information about the included transfer is missing.',
+      NO_SERVICE_IN_OPTION: 'There is no service in option to pay in this booking.',
+      BOOKING_NOT_VALIDATED: 'The booking must be validated before paying for services in option.',
+      BIRTHDATE_CHANGED_AFTER_OPTION_CREATION:
+        "A traveller's birthdate has been modified since the option was created.",
+      FORBIDDEN: 'You are not allowed to make this payment.',
+      NOT_FOUND: 'The booking or the proposal could not be found.',
+      GONE: 'This payment is no longer available.',
+    },
   },
 };
 
@@ -305,11 +308,14 @@ export const contentByTheme: Record<CapsTheme, Content> = {
 export const mergeContent = (base: Content, content?: DeepPartial<Content>): Content => {
   const merged = mergeFromPattern(base, content);
 
-  if (!content?.errors) return merged;
+  if (!content?.errors?.codes) return merged;
 
-  const errors = Object.entries(content.errors).filter(
+  const codes = Object.entries(content.errors.codes).filter(
     (entry): entry is [string, string] => typeof entry[1] === 'string',
   );
 
-  return { ...merged, errors: { ...merged.errors, ...Object.fromEntries(errors) } };
+  return {
+    ...merged,
+    errors: { ...merged.errors, codes: { ...merged.errors.codes, ...Object.fromEntries(codes) } },
+  };
 };

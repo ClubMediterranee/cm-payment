@@ -222,10 +222,11 @@ export type Content = {
     redirect: string;
     continue: string;
   };
-  errors: Record<string, string> & {
+  errors: {
     title: string;
     retry: string;
     default: string;
+    codes: Record<string, string>;
   };
 };
 

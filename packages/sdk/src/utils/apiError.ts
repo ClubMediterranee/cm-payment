@@ -19,7 +19,7 @@ const getErrorCode = (error: unknown) => (error instanceof CapsApiError ? error.
 
 export const getErrorMessage = ({ errors }: Content, error: unknown): string => {
   const code = getErrorCode(error);
-  return (code && errors[code]) || errors.default;
+  return (code && errors.codes[code]) || errors.default;
 };
 
 export const toFlowError = (content: Content, error: unknown): CapsEmbedError => ({
