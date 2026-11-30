@@ -5,6 +5,7 @@ import {
   GetPaymentSchedulesV1Model,
   ProposalPaymentScheduleModelV1,
 } from '../../infra/api/__generated__/index.js';
+import { toIsoDate } from '../../utils/parseApiDate.js';
 import { ApiResponse, PaymentSchedule } from './types.js';
 
 const SINGLE_PAYMENT_ACTIONS: Action[] = [
@@ -40,7 +41,7 @@ export class PaymentScheduleNormalizer {
         ? [{ amount }]
         : data.payment_schedules.map((schedule) => ({
             amount: schedule.amount ?? undefined,
-            deadline: schedule.deadline ?? undefined,
+            deadline: toIsoDate(schedule.deadline),
           })),
     };
   }
@@ -53,7 +54,7 @@ export class PaymentScheduleNormalizer {
       total: household?.total,
       payment_schedules: (household?.deposit_repayment_schedule || []).map((item) => ({
         amount: item.expected_payment_amount,
-        deadline: item.deadline || undefined,
+        deadline: toIsoDate(item.deadline),
       })),
     };
   }

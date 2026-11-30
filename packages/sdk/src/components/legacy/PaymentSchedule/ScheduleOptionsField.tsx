@@ -72,7 +72,7 @@ export const ScheduleOptionsField = ({ field }: ScheduleOptionsFieldProps) => {
               {deadline && balance ? (
                 renderTemplate(content.paymentSchedule.deposit.description, {
                   deposit: <span className="font-bold text-sienna">{formattedCurrency}</span>,
-                  deadline: <span className="font-bold">{formatDate(deadline)}</span>,
+                  deadline: <span className="font-bold">{formatDate(deadline, locale)}</span>,
                   balance: (
                     <span className="font-bold text-sienna">
                       {formatCurrency({

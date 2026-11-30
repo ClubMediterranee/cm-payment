@@ -46,7 +46,7 @@ export const FreeDepositField = ({ field, error, isValid }: FreeDepositFieldProp
             {deadline && (
               <span className="text-sienna">
                 {' '}
-                {content.freeDeposit.before} {formatDate(deadline)}
+                {content.freeDeposit.before} {formatDate(deadline, locale)}
               </span>
             )}
           </span>

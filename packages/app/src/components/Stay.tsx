@@ -29,8 +29,8 @@ export type StayProps = {
   stay: StayModel;
 };
 
-const formatStayDate = (date?: string | null) => {
-  return formatDate(date, {
+const formatStayDate = (date: string | null | undefined, locale: string) => {
+  return formatDate(date, locale, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -41,7 +41,7 @@ export const Stay = ({ stay }: StayProps) => {
   const { data: product } = useProduct(stay);
   const { app } = useContent();
 
-  const { id } = useAppContext();
+  const { id, values } = useAppContext();
 
   return (
     <Panel className="bg-white w-full mb-40">
@@ -61,8 +61,8 @@ export const Stay = ({ stay }: StayProps) => {
             <div className="flex flex-col gap-6">
               <Tag
                 label={formatTemplate(app.stay.dates, {
-                  start: formatStayDate(stay.resortArrivalDate),
-                  end: formatStayDate(stay.resortDepartureDate),
+                  start: formatStayDate(stay.resortArrivalDate, values.locale),
+                  end: formatStayDate(stay.resortDepartureDate, values.locale),
                 })}
                 theme="none"
                 icon="CalendarDefault"
