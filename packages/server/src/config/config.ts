@@ -13,6 +13,7 @@ import { REST_MOUNT_PATH } from './http/paths.js';
 import { restCacheControlPlugin } from './http/restCacheControlPlugin.js';
 import loggerConfig from './logger/index.js';
 import { proxyConfig } from './proxy/index.js';
+import { setStaticsCacheHeaders } from './statics/cacheHeaders.js';
 import { envs } from './utils/index.js';
 
 const pkg = JSON.parse(readFileSync('./package.json', { encoding: 'utf8' }));
@@ -91,13 +92,15 @@ export const config: Partial<TsED.Configuration> = {
     '/storybook': {
       isApp: true,
       root: join(rootDir, '..', '..', 'storybook-static'),
-      maxAge: '1d',
+      cacheControl: false,
+      setHeaders: setStaticsCacheHeaders,
       wildcard: false,
     },
     '/': {
       isApp: true,
       root: join(rootDir, '..', 'app', 'dist'),
-      maxAge: '1d',
+      cacheControl: false,
+      setHeaders: setStaticsCacheHeaders,
       wildcard: false,
     },
   },

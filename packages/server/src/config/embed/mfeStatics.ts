@@ -1,6 +1,13 @@
 import { existsSync } from 'node:fs';
 import { basename } from 'node:path';
 
+import {
+  type HeaderWriter,
+  IMMUTABLE_CACHE_CONTROL,
+  isHashedFile,
+  NO_CACHE_CONTROL,
+} from '../statics/cacheHeaders.js';
+
 export const MFE_MOUNT_PATH = '/mfe';
 
 /**
@@ -8,21 +15,14 @@ export const MFE_MOUNT_PATH = '/mfe';
  */
 const MFE_ENTRY_FILES = ['mf-manifest.json', 'mf-stats.json', 'remoteEntry.js'];
 
-/**
- * Vite / Module Federation chunks carry a content hash (`name-[hash].js`).
- */
-const HASHED_FILE = /[-.][A-Za-z0-9_-]{8,}\.(?:js|mjs|css|woff2?|svg|png|jpe?g|webp)$/;
-
-type HeaderWriter = { setHeader(name: string, value: string): unknown };
-
 export function getMfeCacheControl(filePath: string): string {
   const file = basename(filePath);
 
-  if (!MFE_ENTRY_FILES.includes(file) && HASHED_FILE.test(file)) {
-    return 'public, max-age=31536000, immutable';
+  if (!MFE_ENTRY_FILES.includes(file) && isHashedFile(file)) {
+    return IMMUTABLE_CACHE_CONTROL;
   }
 
-  return 'no-cache';
+  return NO_CACHE_CONTROL;
 }
 
 export function setMfeCacheHeaders(res: HeaderWriter, filePath: string) {
