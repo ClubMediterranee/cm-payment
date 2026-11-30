@@ -12,8 +12,8 @@ export type StayV2Props = {
   donationSlotRef?: (element: HTMLElement | null) => void;
 };
 
-const formatStayDate = (date?: string | null) => {
-  return formatDate(date, {
+const formatStayDate = (date: string | null | undefined, locale: string) => {
+  return formatDate(date, locale, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -37,7 +37,7 @@ export const StayV2 = ({ stay, donationSlotRef }: StayV2Props) => {
   const { data: product } = useProduct(stay);
   const { app } = useContent();
 
-  const { id } = useAppContext();
+  const { id, values } = useAppContext();
 
   return (
     <div className="flex w-full flex-col gap-12 rounded-32 border border-lightGrey bg-white p-20">
@@ -52,8 +52,8 @@ export const StayV2 = ({ stay, donationSlotRef }: StayV2Props) => {
           {renderTemplate(
             app.stay.dates,
             {
-              start: formatStayDate(stay.resortArrivalDate),
-              end: formatStayDate(stay.resortDepartureDate),
+              start: formatStayDate(stay.resortArrivalDate, values.locale),
+              end: formatStayDate(stay.resortDepartureDate, values.locale),
             },
             { asFragment: true },
           )}
