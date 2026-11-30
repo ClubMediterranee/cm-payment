@@ -301,7 +301,7 @@ describe('CapsPaymentForm', () => {
     expect(onEvent).toHaveBeenLastCalledWith({
       action: '',
       name: 'error',
-      data: { code: 'FLOW_ERROR', reason: undefined, message: defaultContent.errors.default },
+      data: { code: 'FLOW_ERROR', message: defaultContent.errors.default },
     });
   });
 

@@ -42,9 +42,15 @@ describe('getErrorMessage', () => {
 describe('toFlowError', () => {
   it('builds the flow error sent to the host', () => {
     expect(toFlowError(defaultContent, new CapsApiError('INVALID_AMOUNT', 400))).toEqual({
-      code: 'FLOW_ERROR',
-      reason: 'INVALID_AMOUNT',
+      code: 'INVALID_AMOUNT',
       message: defaultContent.errors.INVALID_AMOUNT,
+    });
+  });
+
+  it('falls back on FLOW_ERROR when the error has no API code', () => {
+    expect(toFlowError(defaultContent, new Error('boom'))).toEqual({
+      code: 'FLOW_ERROR',
+      message: defaultContent.errors.default,
     });
   });
 });

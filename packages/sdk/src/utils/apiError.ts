@@ -23,7 +23,6 @@ export const getErrorMessage = ({ errors }: Content, error: unknown): string => 
 };
 
 export const toFlowError = (content: Content, error: unknown): CapsEmbedError => ({
-  code: 'FLOW_ERROR',
-  reason: getErrorCode(error),
+  code: getErrorCode(error) ?? 'FLOW_ERROR',
   message: getErrorMessage(content, error),
 });

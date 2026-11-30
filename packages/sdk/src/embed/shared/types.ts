@@ -18,16 +18,17 @@ export type CapsTheme = 'legacy' | 'current';
 
 export type CapsFlowType = 'booking' | 'proposal';
 
-export type CapsEmbedErrorCode =
-  | 'REMOTE_LOAD_FAILED'
-  | 'PROTOCOL_MISMATCH'
-  | 'REACT_VERSION_UNSUPPORTED'
-  | 'ORIGIN_NOT_ALLOWED'
-  | 'FLOW_ERROR';
+export const CAPS_LOAD_ERROR_CODES = [
+  'REMOTE_LOAD_FAILED',
+  'PROTOCOL_MISMATCH',
+  'REACT_VERSION_UNSUPPORTED',
+  'ORIGIN_NOT_ALLOWED',
+] as const;
+
+export type CapsEmbedErrorCode = (typeof CAPS_LOAD_ERROR_CODES)[number] | 'FLOW_ERROR';
 
 export type CapsEmbedError = {
-  code: CapsEmbedErrorCode;
-  reason?: string;
+  code: CapsEmbedErrorCode | (string & {});
   message: string;
 };
 

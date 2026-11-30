@@ -176,8 +176,7 @@ describe('usePaymentSubmit', () => {
       action: '',
       name: 'error',
       data: {
-        code: 'FLOW_ERROR',
-        reason: 'UNAVAILABLE_ACCOMMODATION',
+        code: 'UNAVAILABLE_ACCOMMODATION',
         message: defaultContent.errors.UNAVAILABLE_ACCOMMODATION,
       },
     });
@@ -193,7 +192,7 @@ describe('usePaymentSubmit', () => {
     expect(onEventMock).toHaveBeenCalledWith({
       action: '',
       name: 'error',
-      data: { code: 'FLOW_ERROR', reason: undefined, message: defaultContent.errors.default },
+      data: { code: 'FLOW_ERROR', message: defaultContent.errors.default },
     });
   });
 

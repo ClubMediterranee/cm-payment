@@ -6,6 +6,7 @@ import RemoteCapsForm, { type CapsRemoteFormProps } from './RemoteCapsForm';
 const formProps = vi.fn();
 
 vi.mock('@clubmed/caps', () => ({
+  CAPS_LOAD_ERROR_CODES: ['REMOTE_LOAD_FAILED', 'ORIGIN_NOT_ALLOWED'],
   CapsPaymentForm: (props: Record<string, unknown>) => {
     formProps(props);
     return <section data-testid="caps-payment-form" />;
@@ -131,6 +132,20 @@ describe('RemoteCapsForm (federated)', () => {
     act(() => lastFormProps().onEvent({ action: '', name: 'load_end' }));
 
     expect(root.querySelector('p')!.textContent).toBe('Payment refused');
+  });
+
+  it('shows the message of an error identified by its API code', () => {
+    const { container } = render(<RemoteCapsForm {...baseProps} />);
+
+    act(() =>
+      lastFormProps().onEvent({
+        action: '',
+        name: 'error',
+        data: { code: 'INVALID_AMOUNT', message: 'Wrong amount' },
+      }),
+    );
+
+    expect(getShadowRoot(container).textContent).toContain('Wrong amount');
   });
 
   it('does not require a host event callback', () => {

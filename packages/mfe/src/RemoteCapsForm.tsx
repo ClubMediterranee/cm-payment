@@ -1,4 +1,5 @@
 import {
+  CAPS_LOAD_ERROR_CODES,
   CapsPaymentForm,
   type CapsPaymentFormProps,
   type CapsRemoteFormProps,
@@ -36,7 +37,10 @@ function RemoteCapsForm({
           content={content as CapsPaymentFormProps['content']}
           onEvent={(event) => {
             if (event.name === 'error') {
-              setErrorMessage(event.data.code === 'FLOW_ERROR' ? event.data.message : undefined);
+              const { code, message } = event.data;
+              setErrorMessage(
+                (CAPS_LOAD_ERROR_CODES as readonly string[]).includes(code) ? undefined : message,
+              );
             }
             onEvent?.(event);
           }}

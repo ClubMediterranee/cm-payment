@@ -16,7 +16,6 @@ describe('FlowErrorFallback', () => {
     await waitFor(() =>
       expect(onError).toHaveBeenCalledWith({
         code: 'FLOW_ERROR',
-        reason: undefined,
         message: defaultContent.errors.default,
       }),
     );
@@ -34,8 +33,7 @@ describe('FlowErrorFallback', () => {
 
     await waitFor(() =>
       expect(onError).toHaveBeenCalledWith({
-        code: 'FLOW_ERROR',
-        reason: 'PRICE_INAPPLICABLE',
+        code: 'PRICE_INAPPLICABLE',
         message: defaultContent.errors.PRICE_INAPPLICABLE,
       }),
     );
