@@ -1,10 +1,9 @@
 import type { PropsWithChildren } from 'react';
 
-import { contentByTheme, DEFAULT_CAPS_THEME } from '../content/default';
+import { contentByTheme, DEFAULT_CAPS_THEME, mergeContent } from '../content/default';
 import { CapsConfigContext } from '../contexts/CapsConfigContext';
 import { CapsSettings } from '../types/CapsSettings';
 import type { DeepPartial } from '../types/Content';
-import { mergeFromPattern } from '../utils/mergeFromPattern';
 import { QueryClientProvider } from './QueryClientProvider';
 
 export type PaymentConfigProviderProps = PropsWithChildren<
@@ -30,7 +29,7 @@ export const PaymentConfigProvider = ({
   theme = DEFAULT_CAPS_THEME,
   ...props
 }: PaymentConfigProviderProps) => {
-  const activeContent = mergeFromPattern(contentByTheme[theme], props.content);
+  const activeContent = mergeContent(contentByTheme[theme], props.content);
 
   const [country, language] = props.locale.split('-');
 

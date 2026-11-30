@@ -27,6 +27,7 @@ export type CapsEmbedErrorCode =
 
 export type CapsEmbedError = {
   code: CapsEmbedErrorCode;
+  reason?: string;
   message: string;
 };
 

@@ -10,6 +10,8 @@ import { usePaymentSubmit } from './usePaymentSubmit';
 import * as useTokenRetryModule from './useTokenRetry';
 import * as useFormModule from './utils/useForm';
 import * as useProviderIntegrationModeModule from './utils/useProviderIntegrationMode';
+import { defaultContent } from '../content/default';
+import { CapsApiError } from '../utils/apiError';
 
 vi.mock('./utils/useProviderIntegrationMode');
 
@@ -163,19 +165,35 @@ describe('usePaymentSubmit', () => {
     );
   });
 
-  it('should emit an error event when mutation fails', () => {
-    const testError = new Error('Payment failed');
-
+  it('should emit an error event with the wording of the API error code', () => {
     renderHook(() => usePaymentSubmit());
 
     const paymentRedirectCall = vi.mocked(usePaymentRedirectModule.usePaymentRedirect).mock
       .calls[0]?.[0];
-    paymentRedirectCall?.onError?.(testError);
+    paymentRedirectCall?.onError?.(new CapsApiError('UNAVAILABLE_ACCOMMODATION', 409));
 
     expect(onEventMock).toHaveBeenCalledWith({
       action: '',
       name: 'error',
-      data: { code: 'FLOW_ERROR', message: 'Payment failed' },
+      data: {
+        code: 'FLOW_ERROR',
+        reason: 'UNAVAILABLE_ACCOMMODATION',
+        message: defaultContent.errors.UNAVAILABLE_ACCOMMODATION,
+      },
+    });
+  });
+
+  it('should emit the default wording for an unknown error', () => {
+    renderHook(() => usePaymentSubmit());
+
+    const paymentRedirectCall = vi.mocked(usePaymentRedirectModule.usePaymentRedirect).mock
+      .calls[0]?.[0];
+    paymentRedirectCall?.onError?.(new Error('Payment failed'));
+
+    expect(onEventMock).toHaveBeenCalledWith({
+      action: '',
+      name: 'error',
+      data: { code: 'FLOW_ERROR', reason: undefined, message: defaultContent.errors.default },
     });
   });
 

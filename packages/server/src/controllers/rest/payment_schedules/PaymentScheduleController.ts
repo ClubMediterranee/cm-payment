@@ -2,6 +2,7 @@ import { Controller, Inject } from '@tsed/di';
 import { PathParams, QueryParams } from '@tsed/platform-params';
 import { Enum, Get, Returns, Summary } from '@tsed/schema';
 
+import { ReturnsCapsError } from '../../../errors/ReturnsCapsError.js';
 import { IssuerType } from '../../../decorators/IssuerType.js';
 import { Locale } from '../../../decorators/Locale.js';
 import { Action } from '../../../infra/api/__generated__/index.js';
@@ -11,6 +12,7 @@ import { OverpaymentAllowanceService } from '../../../services/payment_overpayme
 import { PaymentScheduleOutputModel } from '../../../services/payment_schedules/models.js';
 import { PaymentSchedulesService } from '../../../services/payment_schedules/PaymentSchedulesService.js';
 
+@ReturnsCapsError()
 @Controller('/payment_schedules')
 export class PaymentScheduleController {
   @Inject()

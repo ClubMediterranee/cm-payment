@@ -8,6 +8,7 @@ import { Configuration, configuration, constant, logger } from '@tsed/di';
 import { application, type PlatformStaticsOptions } from '@tsed/platform-http';
 
 import { config } from './config/config.js';
+import './errors/CapsErrorFilter.js';
 import { checkMfeRoot, MFE_MOUNT_PATH } from './config/embed/mfeStatics.js';
 import { isProduction } from './config/utils/index.js';
 import { ExternalRefResolver } from './infra/spec/ExternalRefResolver.js';

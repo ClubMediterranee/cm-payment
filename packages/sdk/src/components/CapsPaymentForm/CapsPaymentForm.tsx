@@ -4,6 +4,7 @@ import { type ReactNode, useRef } from 'react';
 import type { Action } from '../../__generated__/index.schemas';
 import { errorEvent, redirectEvent } from '../../embed/shared/events';
 import {
+  type CapsEmbedError,
   type CapsEvent,
   type CapsRemoteFormProps,
   type CapsTheme,
@@ -11,10 +12,9 @@ import {
 } from '../../embed/shared';
 import { CapsForm } from '../../providers/CapsForm';
 import { PaymentConfigProvider } from '../../providers/PaymentConfigProvider';
-import { contentByTheme, DEFAULT_CAPS_THEME } from '../../content/default';
+import { contentByTheme, DEFAULT_CAPS_THEME, mergeContent } from '../../content/default';
 import { OidcIssuerTypes } from '../../types/CapsSettings';
 import type { Content, DeepPartial } from '../../types/Content';
-import { mergeFromPattern } from '../../utils/mergeFromPattern';
 import { defaultNavigate, type NavigationRequest } from '../../utils/navigate';
 import { CurrentFlow } from './CurrentFlow';
 import type { FlowLayoutProps } from './flowShared';
@@ -67,8 +67,7 @@ export function CapsPaymentForm(props: CapsPaymentFormProps) {
     }
   };
 
-  const reportFlowError = (error: Error) =>
-    emit(errorEvent({ code: 'FLOW_ERROR', message: error.message }));
+  const reportFlowError = (error: CapsEmbedError) => emit(errorEvent(error));
 
   const oidc = { issuerType: issuerType as OidcIssuerTypes, accessToken: accessToken || '' };
   const api = { url: capsUrl, apiKey };
@@ -107,7 +106,7 @@ export function CapsPaymentForm(props: CapsPaymentFormProps) {
             onEvent={emit}
           >
             {Flow({
-              content: mergeFromPattern(contentByTheme[theme], content),
+              content: mergeContent(contentByTheme[theme], content),
               slots,
               reference,
               uuid,

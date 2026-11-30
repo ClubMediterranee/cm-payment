@@ -1,6 +1,6 @@
 import type { CapsTheme } from '../embed/shared';
 import wechatScanUrl from '../integrations/wechat/assets/wechat-scan.webp';
-import type { Content } from '../types/Content';
+import type { Content, DeepPartial } from '../types/Content';
 import { mergeFromPattern } from '../utils/mergeFromPattern';
 
 export const defaultContent: Content = {
@@ -235,6 +235,23 @@ export const defaultContent: Content = {
     redirect: 'Go to our payment partner',
     continue: 'Continue',
   },
+  errors: {
+    title: 'Unable to display the payment form',
+    retry: 'Try again',
+    default: 'An error occurred, please try again later.',
+    UNAUTHORIZED: 'Your session has expired. Please log in again.',
+    INVALID_PROPOSAL_CRITERIA:
+      'The criteria of this proposal are no longer valid. Please request a new one.',
+    INVALID_PASSPORT_EXPIRATION_DATE: "A passport expires too close to the stay's departure date.",
+    MISSING_PASSPORT_EXPIRATION_DATE: 'A passport expiration date is missing.',
+    PRICE_INAPPLICABLE: 'The price of this proposal is no longer available.',
+    UNAVAILABLE_PROMOTION: 'The promotion is no longer available.',
+    UNAVAILABLE_FLIGHT_SEAT: 'Some flight seats are no longer available.',
+    UNAVAILABLE_ACCOMMODATION: 'Some accommodations are no longer available.',
+    FLIGHT_AVAILABILITY_EXPIRED: 'The flight is no longer available.',
+    TRANSPORTATION_EXPIRED: 'The selected transportation has expired. Please refresh it.',
+    INVALID_AMOUNT: 'The amount does not match the expected amount.',
+  },
 };
 
 export const DEFAULT_CAPS_THEME: CapsTheme = 'legacy';
@@ -261,4 +278,16 @@ const legacyContent: Content = mergeFromPattern(defaultContent, {
 export const contentByTheme: Record<CapsTheme, Content> = {
   current: defaultContent,
   legacy: legacyContent,
+};
+
+export const mergeContent = (base: Content, content?: DeepPartial<Content>): Content => {
+  const merged = mergeFromPattern(base, content);
+
+  if (!content?.errors) return merged;
+
+  const errors = Object.entries(content.errors).filter(
+    (entry): entry is [string, string] => typeof entry[1] === 'string',
+  );
+
+  return { ...merged, errors: { ...merged.errors, ...Object.fromEntries(errors) } };
 };

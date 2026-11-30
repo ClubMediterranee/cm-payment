@@ -3,10 +3,12 @@ import { useEffect, useRef } from 'react';
 
 import { useFormCallbacks } from '../contexts/FormCallbacksContext';
 import { errorEvent, loadEndEvent, loadEvent, submitEvent } from '../embed/shared/events';
+import { toFlowError } from '../utils/apiError';
 import { focusFirstError } from '../utils/focusFirstError';
 import { loadPaymentProviderUrl } from '../utils/loadPaymentProviderUrl';
 import { usePaymentRedirect } from './data/usePaymentRedirect';
 import { useTokenRetry } from './useTokenRetry';
+import { useCapsConfigContext } from './utils/useCapsConfigContext';
 import { useFormContext } from './utils/useForm';
 import { useProviderIntegrationMode } from './utils/useProviderIntegrationMode';
 
@@ -16,12 +18,13 @@ export type UsePaymentSubmitParams = {
 
 export const usePaymentSubmit = ({ targetIframe }: UsePaymentSubmitParams = {}) => {
   const { onEvent } = useFormCallbacks();
+  const { content } = useCapsConfigContext();
   const methods = useFormContext();
   const { iframe, custom } = useProviderIntegrationMode();
 
   const { mutate, ...mutationProps } = usePaymentRedirect({
     onError: (error) => {
-      onEvent?.(errorEvent({ code: 'FLOW_ERROR', message: error.message }));
+      onEvent?.(errorEvent(toFlowError(content, error)));
     },
     onSuccess: ({ redirect }) => {
       if (custom) return;

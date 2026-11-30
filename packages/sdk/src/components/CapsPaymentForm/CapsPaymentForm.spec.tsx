@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { FormSubmitContext } from '../../contexts/FormSubmitContext';
 import { CapsPaymentForm, type CapsPaymentFormProps } from './CapsPaymentForm';
+import { defaultContent } from '../../content/default';
 
 const providerProps = vi.fn();
 const formProps = vi.fn();
@@ -296,11 +297,11 @@ describe('CapsPaymentForm', () => {
       <>{lastFormProps().errorFallback({ error: 'boom', resetErrorBoundary: vi.fn() })}</>,
     );
 
-    expect(getByRole('alert').textContent).toContain('boom');
+    expect(getByRole('alert').textContent).toContain(defaultContent.errors.default);
     expect(onEvent).toHaveBeenLastCalledWith({
       action: '',
       name: 'error',
-      data: { code: 'FLOW_ERROR', message: 'boom' },
+      data: { code: 'FLOW_ERROR', reason: undefined, message: defaultContent.errors.default },
     });
   });
 

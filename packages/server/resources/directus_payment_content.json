@@ -2126,5 +2126,229 @@
         "value": "404 page introuvable"
       }
     ]
+  },
+  {
+    "status": "published",
+    "key": "errors.title",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "Unable to display the payment form"
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Impossible d'afficher le formulaire de paiement"
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.retry",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "Try again"
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Réessayer"
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.default",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "An error occurred, please try again later."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Une erreur est survenue, veuillez réessayer plus tard."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.UNAUTHORIZED",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "Your session has expired. Please log in again."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Votre session a expiré. Veuillez vous reconnecter."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.INVALID_PROPOSAL_CRITERIA",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "The criteria of this proposal are no longer valid. Please request a new one."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Les critères de cette proposition ne sont plus valides. Veuillez en demander une nouvelle."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.INVALID_PASSPORT_EXPIRATION_DATE",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "A passport expires too close to the stay's departure date."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Un passeport expire trop près de la date de départ du séjour."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.MISSING_PASSPORT_EXPIRATION_DATE",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "A passport expiration date is missing."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "La date d'expiration d'un passeport est manquante."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.PRICE_INAPPLICABLE",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "The price of this proposal is no longer available."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Le prix de cette proposition n'est plus disponible."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.UNAVAILABLE_PROMOTION",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "The promotion is no longer available."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "La promotion n'est plus disponible."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.UNAVAILABLE_FLIGHT_SEAT",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "Some flight seats are no longer available."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Certaines places d'avion ne sont plus disponibles."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.UNAVAILABLE_ACCOMMODATION",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "Some accommodations are no longer available."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Certains hébergements ne sont plus disponibles."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.TRANSPORTATION_EXPIRED",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "The selected transportation has expired. Please refresh it."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Le transport sélectionné a expiré. Veuillez l'actualiser."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.FLIGHT_AVAILABILITY_EXPIRED",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "The flight is no longer available."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Le vol n'est plus disponible."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.INVALID_AMOUNT",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "The amount does not match the expected amount."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Le montant ne correspond pas au montant attendu."
+      }
+    ]
   }
 ]
