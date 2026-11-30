@@ -22,7 +22,7 @@ change fixes what belongs to `@clubmed/server` and its Docker image:
 
 - `Cache-Control: private, no-store` on every `/rest` response that does not set its own.
 - A default timeout on the shared HTTP client and on the `/api` proxy, below CloudFront's 30 s.
-- A total time budget for the `payment_redirect` status polling and the DTMF redirect retry, whatever Directus sets.
+- A total maximum wait for the `payment_redirect` status polling and the DTMF redirect retry, whatever Directus sets.
 - `404` JSON for unknown `GET /rest/*` and missing `/assets/*` instead of the SPA `index.html`.
 - Docker image: Node as the main process (`node dist/index.js`), no `.env` copied.
 - `NODE_ENV=production` for every deployed environment in CI, and a new `APP_ENV_LEVEL` variable

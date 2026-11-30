@@ -14,7 +14,7 @@ export const proxyConfig = {
     rewritePrefix: '/',
     http2: false,
     replyOptions: {
-      // Same budget as the HTTP client: undici waits 300 s by default, far past CloudFront's 30 s. Answers 504.
+      // Same timeout as the HTTP client: undici waits 300 s by default, far past CloudFront's 30 s. Answers 504.
       timeout: HTTP_CLIENT_TIMEOUT_MS,
       rewriteRequestHeaders: (originalReq: any, headers: any) => ({
         ...headers,
