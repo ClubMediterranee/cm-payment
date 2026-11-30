@@ -23,13 +23,19 @@ The server SHALL send `Cache-Control: private, no-store` on every `/rest` respon
 ### Requirement: Bounded upstream calls
 
 The server SHALL abort an upstream call (Club Med API client or `/api` proxy) that exceeds a configurable timeout, 8
-seconds by default, and SHALL bound the total waiting time of the payment status polling and of the DTMF redirect
+seconds by default and at least 20 seconds for the payment `notify` call, and SHALL bound the total waiting time of the payment status polling and of the DTMF redirect
 retry, 20 seconds by default, whatever attempts and delays Directus sets.
 
 #### Scenario: Slow upstream
 
 - **WHEN** the Club Med API does not answer within the timeout
 - **THEN** the call fails with the server's gateway error instead of waiting
+
+#### Scenario: Slow payment notify
+
+- **WHEN** the server confirms a payment through `notify` and the Club Med API answers after the default timeout but
+  within 20 seconds
+- **THEN** the call succeeds and the customer is redirected to `callback_url`
 
 #### Scenario: Polling settings too high
 

@@ -26,6 +26,9 @@ touching them. _Rejected: a Ts.ED decorator per endpoint_ (easy to forget on new
 - `/api` proxy: the same timeout through the proxy's request timeout option (checked against the installed
   `@fastify/reply-from` version during implementation).
 
+- `notify` (`infra/http/routeTimeouts.ts`): 20 s at least. It is a write: aborted at 8 s, the API may have confirmed the
+  payment while the customer gets an error. Set by route in `fetcher`, as the generated functions take no options.
+
 ### D3. A maximum wait for `payment_redirect`
 
 `poll()` and `retry()` take a `maxWaitMs` (default `20000`): no new attempt starts when `elapsed + delay` would pass it,
