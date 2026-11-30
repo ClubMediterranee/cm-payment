@@ -87,7 +87,7 @@ describe('PaymentPage', () => {
       formProps.mock.lastCall![0].onEvent({
         action: '',
         name: 'error',
-        data: { code: 'FLOW_ERROR', message: 'Payment refused' },
+        data: { code: 'TECHNICAL_ERROR', message: 'Payment refused' },
       }),
     );
 

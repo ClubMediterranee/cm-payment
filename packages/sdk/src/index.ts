@@ -17,6 +17,7 @@ export * from './types';
 export * from './types/CapsSettings';
 export * from './types/Content';
 export * from './types/PspProviders';
+export { CapsApiError } from './utils/apiError';
 export * from './utils/fetcher';
 export * from './utils/formatCurrency';
 export * from './utils/formatDate';

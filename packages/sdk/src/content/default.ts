@@ -235,6 +235,11 @@ export const defaultContent: Content = {
     redirect: 'Go to our payment partner',
     continue: 'Continue',
   },
+  errors: {
+    title: 'Unable to display the payment form',
+    retry: 'Try again',
+    default: 'An error occurred, please try again later.',
+  },
 };
 
 export const DEFAULT_CAPS_THEME: CapsTheme = 'legacy';

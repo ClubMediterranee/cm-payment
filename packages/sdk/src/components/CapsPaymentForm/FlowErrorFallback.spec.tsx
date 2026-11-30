@@ -1,5 +1,7 @@
 import { fireEvent, render, waitFor } from '@testing-library/react';
 
+import { defaultContent } from '../../content/default';
+import { CapsApiError } from '../../utils/apiError';
 import { FlowErrorFallback } from './FlowErrorFallback';
 
 describe('FlowErrorFallback', () => {
@@ -10,23 +12,33 @@ describe('FlowErrorFallback', () => {
       <FlowErrorFallback error="boom" resetErrorBoundary={resetErrorBoundary} onError={onError} />,
     );
 
-    expect(getByRole('alert').textContent).toContain('boom');
-    await waitFor(() => expect(onError).toHaveBeenCalledWith(new Error('boom')));
+    expect(getByRole('alert').textContent).toContain(defaultContent.errors.default);
+    await waitFor(() =>
+      expect(onError).toHaveBeenCalledWith({
+        code: 'TECHNICAL_ERROR',
+        message: defaultContent.errors.default,
+      }),
+    );
 
-    fireEvent.click(getByRole('button', { name: 'Réessayer' }));
+    fireEvent.click(getByRole('button', { name: defaultContent.errors.retry }));
     expect(resetErrorBoundary).toHaveBeenCalledTimes(1);
   });
 
-  it('reports the original error and works without a listener', async () => {
+  it('shows the wording of the API error code and works without a listener', async () => {
     const onError = vi.fn();
-    const error = new Error('bang');
+    const error = new CapsApiError('PRICE_INAPPLICABLE', 409, "Le prix n'est plus disponible.");
     const { getByRole, rerender } = render(
       <FlowErrorFallback error={error} resetErrorBoundary={vi.fn()} onError={onError} />,
     );
 
-    await waitFor(() => expect(onError).toHaveBeenCalledWith(error));
+    await waitFor(() =>
+      expect(onError).toHaveBeenCalledWith({
+        code: 'PRICE_INAPPLICABLE',
+        message: "Le prix n'est plus disponible.",
+      }),
+    );
 
     rerender(<FlowErrorFallback error={error} resetErrorBoundary={vi.fn()} />);
-    expect(getByRole('alert').textContent).toContain('bang');
+    expect(getByRole('alert').textContent).toContain("Le prix n'est plus disponible.");
   });
 });

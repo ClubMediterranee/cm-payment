@@ -3,6 +3,7 @@ import { BodyParams, Context, PathParams, QueryParams } from '@tsed/platform-par
 import { PlatformViews } from '@tsed/platform-views';
 import { Get, Hidden, Post, Returns, Summary } from '@tsed/schema';
 
+import { ReturnsCapsError } from '../../../errors/ReturnsCapsError.js';
 import { Locale } from '../../../decorators/Locale.js';
 import { AllowedOriginsService } from '../../../services/embed/AllowedOriginsService.js';
 import {
@@ -12,6 +13,7 @@ import {
 } from '../../../services/payment_redirect/models.js';
 import { PaymentRedirectService } from '../../../services/payment_redirect/PaymentRedirectService.js';
 
+@ReturnsCapsError()
 @Controller('/payment_redirect')
 export class PaymentRedirectController {
   @Inject()

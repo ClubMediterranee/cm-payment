@@ -166,6 +166,38 @@ describe('PaymentConfigService', () => {
     });
   });
 
+  describe('getErrorMessage', () => {
+    const mockContents = () =>
+      vi.spyOn(paymentConfigRepository, 'getContents').mockResolvedValue([
+        {
+          key: 'errors.codes.INVALID_AMOUNT',
+          type: 'string',
+          values: { 'en-US': 'Wrong amount', 'fr-FR': 'Montant incorrect' },
+        },
+        { key: 'errors.default', type: 'string', values: { 'en-US': 'Something went wrong' } },
+      ]);
+
+    it('should return the wording of the code in the locale', async () => {
+      mockContents();
+
+      expect(await service.getErrorMessage('fr-FR', 'INVALID_AMOUNT')).toBe('Montant incorrect');
+    });
+
+    it('should fall back on the default wording for an unknown code', async () => {
+      mockContents();
+
+      expect(await service.getErrorMessage('fr-FR', 'NEW_CODE')).toBe('Something went wrong');
+    });
+
+    it('should still answer when the content is unavailable', async () => {
+      vi.spyOn(paymentConfigRepository, 'getContents').mockRejectedValue(new Error('down'));
+
+      expect(await service.getErrorMessage('fr-FR', 'INVALID_AMOUNT')).toBe(
+        'An error occurred, please try again later.',
+      );
+    });
+  });
+
   describe('getPaymentProvidersConfig', () => {
     it('returns all providers and exposes allowed_actions from the resolved variant', async () => {
       const providers = [

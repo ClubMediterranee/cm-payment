@@ -1,10 +1,12 @@
 import { Controller, Inject } from '@tsed/di';
 import { Get, Returns, Summary } from '@tsed/schema';
 
+import { ReturnsCapsError } from '../../../errors/ReturnsCapsError.js';
 import { Locale } from '../../../decorators/Locale.js';
 import { PaymentContent } from '../../../services/payment_config/models.js';
 import { PaymentConfigService } from '../../../services/payment_config/PaymentConfigService.js';
 
+@ReturnsCapsError()
 @Controller('/payment_content')
 export class PaymentContentController {
   @Inject()
