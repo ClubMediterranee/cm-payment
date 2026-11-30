@@ -51,13 +51,28 @@ describe('buildConfirmationUrl', () => {
     expect(params.get('category_payment_method')).toBe('CreditCard');
   });
 
+  it('includes template_id when provided', () => {
+    const url = buildConfirmationUrl({
+      callbackUrl: 'https://client.callback',
+      paymentData,
+      templateId: '6',
+    });
+
+    expect(new URL(url).searchParams.get('template_id')).toBe('6');
+  });
+
   it('omits the optional params when absent', () => {
     const url = buildConfirmationUrl({ callbackUrl: 'https://client.callback', paymentData });
 
     const params = new URL(url).searchParams;
-    ['payment_id', 'proposal_id', 'locale', 'action', 'category_payment_method'].forEach((key) =>
-      expect(params.has(key)).toBe(false),
-    );
+    [
+      'payment_id',
+      'proposal_id',
+      'locale',
+      'action',
+      'category_payment_method',
+      'template_id',
+    ].forEach((key) => expect(params.has(key)).toBe(false));
   });
 
   it('keeps the query string and hash of the callback url', () => {

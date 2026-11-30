@@ -70,6 +70,7 @@ export class PaymentRedirectService {
         callbackUrl: body.callback_url_seller || '',
         action: body.action,
         categoryPaymentMethod: body.category_payment_method,
+        templateId: body.template_id,
         proposalId,
         locale,
         comments: body.comments,
@@ -104,6 +105,7 @@ export class PaymentRedirectService {
         mode: providersConfig[body.provider_id]?.display_type,
         action: body.action,
         category_payment_method: body.category_payment_method,
+        template_id: body.template_id,
       },
     });
 
@@ -158,6 +160,7 @@ export class PaymentRedirectService {
       locale,
       action,
       category_payment_method,
+      template_id,
       ...providerResponse
     } = queryParams;
 
@@ -176,6 +179,7 @@ export class PaymentRedirectService {
       locale,
       action,
       categoryPaymentMethod: category_payment_method,
+      templateId: template_id,
     });
   }
 
@@ -188,6 +192,7 @@ export class PaymentRedirectService {
     callbackUrl,
     action,
     categoryPaymentMethod,
+    templateId,
     proposalId,
     locale,
     comments,
@@ -200,6 +205,7 @@ export class PaymentRedirectService {
     callbackUrl: string;
     action: Action;
     categoryPaymentMethod?: string;
+    templateId?: string;
     proposalId?: string;
     locale: string;
     comments: PatchBookingPaymentModel['comments'];
@@ -236,6 +242,7 @@ export class PaymentRedirectService {
       locale,
       action,
       categoryPaymentMethod,
+      templateId,
     });
   }
 

@@ -115,7 +115,13 @@ export const TrackingEvents: Story = {
       expect(args.onEvent).toHaveBeenCalledWith({
         action: 'click',
         name: 'submit',
-        data: { provider_id: 'PAYPAL', amount: 2000, currency: 'EUR' },
+        data: {
+          provider_id: 'PAYPAL',
+          amount: 2000,
+          currency: 'EUR',
+          category_payment_method: 'Paypal',
+          payment_count: null,
+        },
       }),
     );
     await waitFor(() => expect(args.onRedirect).toHaveBeenCalledWith('https://psp.example/pay'));

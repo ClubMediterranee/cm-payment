@@ -261,7 +261,13 @@ describe('CapsPaymentForm', () => {
     const submit = {
       action: 'click',
       name: 'submit',
-      data: { provider_id: 'P1', amount: 1250, currency: 'EUR' },
+      data: {
+        provider_id: 'P1',
+        amount: 1250,
+        currency: 'EUR',
+        category_payment_method: 'CreditCard',
+        payment_count: 1,
+      },
     };
     act(() => lastFormProps().onEvent({ action: '', name: 'load' }));
     act(() => lastFormProps().onEvent(submit));
