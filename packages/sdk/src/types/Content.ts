@@ -222,6 +222,11 @@ export type Content = {
     redirect: string;
     continue: string;
   };
+  errors: {
+    title: string;
+    retry: string;
+    default: string;
+  };
 };
 
 export type DeepPartial<T> = { [K in keyof T]?: T[K] extends string ? T[K] : DeepPartial<T[K]> };

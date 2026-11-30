@@ -140,7 +140,7 @@ describe('CapsFormWebComponent', () => {
     await waitFor(() =>
       expect(onEvent).toHaveBeenCalledWith({
         action: '',
-        name: 'error',
+        name: 'embed_error',
         data: { code: 'REACT_VERSION_UNSUPPORTED', message: 'React 18 is not supported' },
       }),
     );
@@ -155,7 +155,7 @@ describe('CapsFormWebComponent', () => {
     await waitFor(() =>
       expect(onEvent).toHaveBeenCalledWith({
         action: '',
-        name: 'error',
+        name: 'embed_error',
         data: expect.objectContaining({ code: 'REMOTE_LOAD_FAILED' }),
       }),
     );
@@ -182,8 +182,8 @@ describe('CapsFormWebComponent', () => {
     await waitFor(() =>
       expect(onEvent).toHaveBeenCalledWith({
         action: '',
-        name: 'error',
-        data: { code: 'FLOW_ERROR', message: 'remote crashed' },
+        name: 'embed_error',
+        data: { code: 'REMOTE_LOAD_FAILED', message: 'remote crashed' },
       }),
     );
     expect(screen.getByTestId('host').innerHTML).toBe('');

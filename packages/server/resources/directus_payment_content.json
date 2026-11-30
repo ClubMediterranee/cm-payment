@@ -2126,5 +2126,501 @@
         "value": "404 page introuvable"
       }
     ]
+  },
+  {
+    "status": "published",
+    "key": "errors.title",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "Unable to display the payment form"
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Impossible d'afficher le formulaire de paiement"
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.retry",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "Try again"
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Réessayer"
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.default",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "An error occurred, please try again later."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Une erreur est survenue, veuillez réessayer plus tard."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.UNAUTHORIZED",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "Your session has expired. Please log in again."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Votre session a expiré. Veuillez vous reconnecter."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.INVALID_PROPOSAL_CRITERIA",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "The criteria of this proposal are no longer valid. Please request a new one."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Les critères de cette proposition ne sont plus valides. Veuillez en demander une nouvelle."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.INVALID_PASSPORT_EXPIRATION_DATE",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "A passport expires too close to the stay's departure date."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Un passeport expire trop près de la date de départ du séjour."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.MISSING_PASSPORT_EXPIRATION_DATE",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "A passport expiration date is missing."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "La date d'expiration d'un passeport est manquante."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.PRICE_INAPPLICABLE",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "The price of this proposal is no longer available."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Le prix de cette proposition n'est plus disponible."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.UNAVAILABLE_PROMOTION",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "The promotion is no longer available."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "La promotion n'est plus disponible."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.UNAVAILABLE_FLIGHT_SEAT",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "Some flight seats are no longer available."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Certaines places d'avion ne sont plus disponibles."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.UNAVAILABLE_ACCOMMODATION",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "Some accommodations are no longer available."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Certains hébergements ne sont plus disponibles."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.TRANSPORTATION_EXPIRED",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "The selected transportation has expired. Please refresh it."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Le transport sélectionné a expiré. Veuillez l'actualiser."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.FLIGHT_AVAILABILITY_EXPIRED",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "The flight is no longer available."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Le vol n'est plus disponible."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.INVALID_AMOUNT",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "The amount does not match the expected amount."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Le montant ne correspond pas au montant attendu."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.INVALID_PROPOSITION",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "This proposal is no longer valid. Please request a new one."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Cette proposition n'est plus valide. Veuillez en demander une nouvelle."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.SAME_DOCUMENT_NUMBER",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "This document number has already been used for another traveller."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Ce numéro de document est déjà utilisé pour un autre voyageur."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.UNAUTHORIZED_BOOKING_DELETION",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "A booking has already been made from this proposal and cannot be replaced."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Une réservation existe déjà pour cette proposition et ne peut pas être remplacée."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.FORBIDDEN_BOOKING_DELETION",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "A booking has already been made from this proposal and cannot be replaced."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Une réservation existe déjà pour cette proposition et ne peut pas être remplacée."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.AUTHORIZATION_ERROR",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "You are not authorized to access the booking system."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Vous n'êtes pas autorisé à accéder au système de réservation."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.OPTION_NOT_AUTHORIZED",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "This option is not available with the current promotion."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Cette option n'est pas disponible avec la promotion en cours."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.OFFER_INAPPLICABLE",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "The reduction amount cannot be applied."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Le montant de la réduction n'est pas applicable."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.CHILDREN_AGE_CATEGORY_CHANGE",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "At least one child changes age category during the stay."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Au moins un enfant change de catégorie d'âge pendant le séjour."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.NO_COMMISSION_CALCULATION",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "Your network or agency has no commission calculation settings."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Votre réseau ou votre agence n'a pas de paramètres de calcul de commission."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.MISSING_RELATED_SERVICE",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "At least one service requires another related service to be purchased."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Au moins un service nécessite l'achat d'un autre service associé."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.MISSING_INCLUDED_TRANSFER_INFORMATION",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "The information about the included transfer is missing."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Les informations du transfert inclus sont manquantes."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.NO_SERVICE_IN_OPTION",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "There is no service in option to pay in this booking."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Il n'y a aucun service en option à payer dans cette réservation."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.BOOKING_NOT_VALIDATED",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "The booking must be validated before paying for services in option."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "La réservation doit être validée avant de payer des services en option."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.BIRTHDATE_CHANGED_AFTER_OPTION_CREATION",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "A traveller's birthdate has been modified since the option was created."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "La date de naissance d'un voyageur a été modifiée depuis la création de l'option."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.FORBIDDEN",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "You are not allowed to make this payment."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Vous n'êtes pas autorisé à effectuer ce paiement."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.NOT_FOUND",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "The booking or the proposal could not be found."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "La réservation ou la proposition est introuvable."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.GONE",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "This payment is no longer available."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Ce paiement n'est plus disponible."
+      }
+    ]
   }
 ]

@@ -4,6 +4,7 @@ import { type ReactNode, useRef } from 'react';
 import type { Action } from '../../__generated__/index.schemas';
 import { errorEvent, redirectEvent } from '../../embed/shared/events';
 import {
+  type CapsPaymentError,
   type CapsEvent,
   type CapsRemoteFormProps,
   type CapsTheme,
@@ -67,8 +68,7 @@ export function CapsPaymentForm(props: CapsPaymentFormProps) {
     }
   };
 
-  const reportFlowError = (error: Error) =>
-    emit(errorEvent({ code: 'FLOW_ERROR', message: error.message }));
+  const reportFlowError = (error: CapsPaymentError) => emit(errorEvent(error));
 
   const oidc = { issuerType: issuerType as OidcIssuerTypes, accessToken: accessToken || '' };
   const api = { url: capsUrl, apiKey };

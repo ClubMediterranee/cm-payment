@@ -98,7 +98,7 @@ describe('RemoteCapsForm (federated)', () => {
     const paymentError = {
       action: '',
       name: 'error',
-      data: { code: 'FLOW_ERROR', message: 'Payment refused' },
+      data: { code: 'TECHNICAL_ERROR', message: 'Payment refused' },
     };
 
     act(() => lastFormProps().onEvent(paymentError));
@@ -106,15 +106,6 @@ describe('RemoteCapsForm (federated)', () => {
     expect(root.querySelector('p')!.textContent).toBe('Payment refused');
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
     expect(onEvent).toHaveBeenCalledWith(paymentError);
-
-    act(() =>
-      lastFormProps().onEvent({
-        action: '',
-        name: 'error',
-        data: { code: 'ORIGIN_NOT_ALLOWED', message: 'No token' },
-      }),
-    );
-    expect(root.querySelector('p')).toBeNull();
   });
 
   it('keeps the payment error while other events go by', () => {
@@ -125,7 +116,7 @@ describe('RemoteCapsForm (federated)', () => {
       lastFormProps().onEvent({
         action: '',
         name: 'error',
-        data: { code: 'FLOW_ERROR', message: 'Payment refused' },
+        data: { code: 'TECHNICAL_ERROR', message: 'Payment refused' },
       }),
     );
     act(() => lastFormProps().onEvent({ action: '', name: 'load_end' }));
@@ -140,7 +131,7 @@ describe('RemoteCapsForm (federated)', () => {
       lastFormProps().onEvent({
         action: '',
         name: 'error',
-        data: { code: 'FLOW_ERROR', message: 'Payment refused' },
+        data: { code: 'TECHNICAL_ERROR', message: 'Payment refused' },
       }),
     );
 

@@ -1,4 +1,5 @@
 import { getPaymentConfig } from '../providers/PaymentConfigProvider';
+import { CapsApiError, TECHNICAL_ERROR } from './apiError';
 import { fetcher } from './fetcher';
 
 vi.mock('../providers/PaymentConfigProvider', () => ({
@@ -189,57 +190,40 @@ describe('fetcher', () => {
     );
   });
 
-  it('should throw error with deepest error_description from nested errors', async () => {
-    const mockErrorResponse = {
-      name: 'BAD_REQUEST',
-      message: 'Bad Request',
-      status: 400,
-      errors: [
-        {
-          status_code: 400,
-          error: 'bad_request',
-          errors: [
-            {
-              error_code: 'INVALID_EMAIL',
-              error_description: 'Invalid customer email',
-              status_code: 400,
-            },
-          ],
-          error_description: 'Bad Request',
-        },
-      ],
-    };
-
+  it('should throw a CapsApiError with the normalized error code', async () => {
     vi.mocked(fetch).mockResolvedValueOnce({
       ok: false,
-      status: 400,
-      json: async () => mockErrorResponse,
+      status: 409,
+      json: async () => ({
+        code: 'PRICE_INAPPLICABLE',
+        status: 409,
+        message: 'This proposal price is no longer available',
+      }),
     } as Response);
 
     const error: unknown = await fetcher({ url: '/test', method: 'GET' }).catch((e) => e);
 
-    expect(error).toBeInstanceOf(Error);
-    expect((error as Error).message).toBe('Invalid customer email');
+    expect(error).toBeInstanceOf(CapsApiError);
+    expect(error).toMatchObject({
+      code: 'PRICE_INAPPLICABLE',
+      status: 409,
+      message: 'This proposal price is no longer available',
+    });
   });
 
-  it('should fallback to json.message when no nested errors', async () => {
-    const mockErrorResponse = {
-      name: 'BAD_REQUEST',
-      message: 'Bad Request',
-      status: 400,
-      errors: [],
-    };
-
+  it('should throw a technical error when the error body is not JSON', async () => {
     vi.mocked(fetch).mockResolvedValueOnce({
       ok: false,
-      status: 400,
-      json: async () => mockErrorResponse,
-    } as Response);
+      status: 502,
+      json: async () => {
+        throw new SyntaxError('Unexpected token');
+      },
+    } as unknown as Response);
 
     const error: unknown = await fetcher({ url: '/test', method: 'GET' }).catch((e) => e);
 
-    expect(error).toBeInstanceOf(Error);
-    expect((error as Error).message).toBe('Bad Request');
+    expect(error).toBeInstanceOf(CapsApiError);
+    expect(error).toMatchObject({ code: TECHNICAL_ERROR, status: 502 });
   });
 
   it('should include custom headers', async () => {

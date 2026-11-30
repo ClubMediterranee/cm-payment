@@ -2,6 +2,7 @@ import { Controller, Inject } from '@tsed/di';
 import { PathParams, QueryParams } from '@tsed/platform-params';
 import { Enum, Get, Returns, Summary } from '@tsed/schema';
 
+import { ReturnsCapsError } from '../../../errors/ReturnsCapsError.js';
 import { IssuerType } from '../../../decorators/IssuerType.js';
 import { Locale } from '../../../decorators/Locale.js';
 import { Action } from '../../../infra/api/__generated__/index.js';
@@ -9,6 +10,7 @@ import { ActionResolverService } from '../../../services/action_resolver/ActionR
 import { ResolvedActionModel } from '../../../services/action_resolver/models.js';
 import { OidcIssuerTypes } from '../../../services/payment_config/types.js';
 
+@ReturnsCapsError()
 @Controller('/action_resolver')
 export class ActionResolverController {
   @Inject()

@@ -1,7 +1,7 @@
 import { Inject, Service } from '@tsed/di';
 import set from 'lodash/set.js';
 
-import { FALLBACK_CONTENT_LOCALE } from './constants.js';
+import { DEFAULT_ERROR_MESSAGE, FALLBACK_CONTENT_LOCALE } from './constants.js';
 import { PaymentConfigRepository } from './PaymentConfigRepository.js';
 import { configMatchRules, findByRules, providerMatchRules } from './resolvers.js';
 import {
@@ -68,6 +68,14 @@ export class PaymentConfigService {
         type === 'boolean' ? value === 'true' : type === 'number' ? Number(value) : value,
       );
     }, {});
+  }
+
+  async getErrorMessage(locale: string, code: string): Promise<string> {
+    const { errors } = (await this.getContent(locale).catch(() => ({}))) as {
+      errors?: { codes?: Record<string, string>; default?: string };
+    };
+
+    return errors?.codes?.[code] ?? errors?.default ?? DEFAULT_ERROR_MESSAGE;
   }
 
   async getPaymentProvidersConfig({
