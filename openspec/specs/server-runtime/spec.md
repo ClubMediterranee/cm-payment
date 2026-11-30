@@ -31,7 +31,8 @@ The server SHALL send `Cache-Control: private, no-store` on every `/rest` respon
 ### Requirement: Bounded upstream calls
 
 The server SHALL abort an upstream call (Club Med API client or `/api` proxy) that exceeds a configurable timeout, 8
-seconds by default and at least 20 seconds for the payment `notify` call, and SHALL bound the total waiting time of the payment status polling and of the DTMF redirect
+seconds by default and at least 20 seconds for the writes (booking creation and update, payment creation, redirect
+request, `notify`), and SHALL bound the total waiting time of the payment status polling and of the DTMF redirect
 retry, 20 seconds by default, whatever attempts and delays Directus sets.
 
 #### Scenario: Slow upstream
@@ -50,6 +51,15 @@ retry, 20 seconds by default, whatever attempts and delays Directus sets.
 - **WHEN** Directus sets status polling attempts and delay whose product exceeds the maximum wait
 - **THEN** the server stops polling once the maximum wait is reached, returns the last status and logs
   `PAYMENT_MAX_WAIT_REACHED`
+
+### Requirement: No replay of a timed out redirect request
+
+The DTMF redirect retry SHALL NOT send a request again after a gateway timeout, as it may have been processed.
+
+#### Scenario: DTMF redirect request timed out
+
+- **WHEN** the DTMF redirect request ends in a `504`
+- **THEN** the server returns the error without sending the request again
 
 ### Requirement: No SPA fallback for API and asset paths
 
@@ -89,12 +99,18 @@ and SHALL NOT contain `packages/server/.env`.
 ### Requirement: Environment level
 
 Deployed environments SHALL run with `NODE_ENV=production`, and the server SHALL read the environment level from
-`APP_ENV_LEVEL` (`local` when unset) and return it as `env_level` from `GET /rest/version`.
+`APP_ENV_LEVEL` (`local` when unset) and return it as `env_level` from `GET /rest/version`. The app build
+SHALL pick its `config/.env.*` file from `APP_ENV_LEVEL` alone (`development` when unset), never from `NODE_ENV`.
 
 #### Scenario: Staging
 
 - **WHEN** the server runs on staging with `APP_ENV_LEVEL=staging`
 - **THEN** `GET /rest/version` returns `env_level: "staging"` and the server uses its production settings
+
+#### Scenario: App built for staging
+
+- **WHEN** the app is built with `NODE_ENV=production` and `APP_ENV_LEVEL=staging`
+- **THEN** the bundle holds the API keys and OIDC settings of `config/.env.staging`
 
 #### Scenario: Local development
 

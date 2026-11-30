@@ -26,8 +26,11 @@ touching them. _Rejected: a Ts.ED decorator per endpoint_ (easy to forget on new
 - `/api` proxy: the same timeout through the proxy's request timeout option (checked against the installed
   `@fastify/reply-from` version during implementation).
 
-- `notify` (`infra/http/routeTimeouts.ts`): 20 s at least. It is a write: aborted at 8 s, the API may have confirmed the
-  payment while the customer gets an error. Set by route in `fetcher`, as the generated functions take no options.
+- Writes (`infra/http/routeTimeouts.ts`: booking creation and update, payment creation, redirect request, `notify`):
+  20 s at least. Aborted at 8 s, the API may have done the write while the customer or the seller gets an error. Set by
+  route in `fetcher`, as the generated functions take no options. The bound is per call: a request chaining several slow
+  writes can still pass CloudFront's 30 s.
+- The DTMF redirect retry does not replay a request that ended in a `504`: it may have been processed.
 
 ### D3. A maximum wait for `payment_redirect`
 
@@ -61,8 +64,10 @@ values).
 ### D7. `NODE_ENV=production` everywhere, `APP_ENV_LEVEL` for the level
 
 - `.gitlab/envs/.env.integration` and `.env.staging`: `NODE_ENV=production` (used as the image build argument), plus
-  `APP_ENV_LEVEL` with the environment name. At build time `NODE_ENV` is only printed by the app's Vite config, so the
-  bundles do not change.
+  `APP_ENV_LEVEL` with the environment name. The app's Vite config used
+  `NODE_ENV` to pick `packages/app/config/.env.*`, so this alone put the production OIDC settings and API keys in the
+  integration and staging bundles (seen on staging on 2026-11-30). The app now picks that file from `APP_ENV_LEVEL`
+  alone, passed to the builder stage of the image.
 - Server: the `APP_ENV_LEVEL` setting (`local` when unset), returned by `GET /rest/version` as `env_level` and logged
   at start (`SERVER_READY`). The image also gets it as a build argument from `.gitlab/envs`, so it is set before the
   ECS task does it (infra#895).
