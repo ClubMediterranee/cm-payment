@@ -563,6 +563,23 @@ describe('PaymentRedirectService', () => {
       vi.useRealTimers();
     });
 
+    it('does not replay a DTMF redirect request that timed out', async () => {
+      const service = await invokeService();
+      const error = Object.assign(new Error('Gateway Timeout'), { status: 504 });
+      vi.mocked(api.postV0PaymentProvidersProviderIdRequestToken).mockResolvedValue({
+        token: 'DTMF_TOKEN',
+      } as any);
+      vi.mocked(api.postV0PaymentsPaymentIdRedirectRequest).mockRejectedValueOnce(error);
+
+      await expect(
+        service.createPaymentRedirect(
+          { ...baseBody, template_id: '1', uuid: 'CALL_UUID' },
+          context,
+        ),
+      ).rejects.toBe(error);
+      expect(api.postV0PaymentsPaymentIdRedirectRequest).toHaveBeenCalledTimes(1);
+    });
+
     it('does not retry a standard (non-DTMF) redirect request', async () => {
       const service = await invokeService();
       vi.mocked(api.postV0PaymentsPaymentIdRedirectRequest).mockRejectedValueOnce(

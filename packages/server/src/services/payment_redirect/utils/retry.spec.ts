@@ -36,6 +36,16 @@ describe('retry', () => {
     expect(fn).toHaveBeenCalledTimes(2);
   });
 
+  it('throws at once on an error that must not be retried', async () => {
+    const error = new Error('timeout');
+    const fn = vi.fn().mockRejectedValue(error);
+
+    await expect(retry(fn, { attempts: 3, delay: 10, shouldRetry: () => false })).rejects.toBe(
+      error,
+    );
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
   it('throws the last error once the maximum wait is reached', async () => {
     vi.useFakeTimers();
     const fn = vi.fn().mockRejectedValue(new Error('boom'));
