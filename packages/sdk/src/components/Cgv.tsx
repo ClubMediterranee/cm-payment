@@ -10,8 +10,6 @@ import { CheckboxSkeleton, TitleSkeleton } from './ui/skeletons';
 export const Cgv = ({ children }: PropsWithChildren) => {
   const { content } = useCapsConfigContext();
 
-  console.log({ cgv: content.cgv.terms });
-
   return (
     <FormPanel className="w-full rounded-32 bg-white">
       {children}
