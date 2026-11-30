@@ -3,12 +3,12 @@
 - [x] 1.1 Fastify plugin setting `cache-control: private, no-store` on `/rest` responses without one, registered in `config.ts`
 - [x] 1.2 Specs: header on a `/rest` success and error, kept when a handler sets its own, absent outside `/rest`
 
-## 2. Timeouts and budget
+## 2. Timeouts and maximum wait
 
 - [x] 2.1 `HttpClient`: default `timeout` from `HTTP_CLIENT_TIMEOUT_MS` (8000 ms), with a spec
-- [x] 2.2 `/api` proxy: request timeout with the same budget (check the `@fastify/reply-from` option)
-- [x] 2.3 `poll()` and `retry()`: `budgetMs` (20000 ms default), log `PAYMENT_POLL_BUDGET_REACHED`, specs with fake timers
-- [x] 2.4 Pass the budget from `PaymentRedirectService` (status polling, DTMF retry)
+- [x] 2.2 `/api` proxy: same timeout as the HTTP client (check the `@fastify/reply-from` option)
+- [x] 2.3 `poll()` and `retry()`: `maxWaitMs` (20000 ms default), log `PAYMENT_MAX_WAIT_REACHED`, specs with fake timers
+- [x] 2.4 Pass the maximum wait from `PaymentRedirectService` (status polling, DTMF retry)
 
 ## 3. Fallbacks
 

@@ -1,7 +1,7 @@
 import { RETRY_DEFAULTS } from './constants.js';
-import { startWaitBudget, type WaitBudgetOptions } from './waitBudget.js';
+import { startMaxWait, type MaxWaitOptions } from './maxWait.js';
 
-type PollOptions<T> = WaitBudgetOptions & {
+type PollOptions<T> = MaxWaitOptions & {
   attempts?: number;
   delay?: number;
   continue: (result: T) => boolean;
@@ -13,7 +13,7 @@ export const poll = async <T>(fn: () => Promise<T>, options: PollOptions<T>): Pr
     delay = RETRY_DEFAULTS.delay,
     continue: shouldContinue,
   } = options;
-  const wait = startWaitBudget(delay, options);
+  const wait = startMaxWait(delay, options);
 
   let result = await fn();
 

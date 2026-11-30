@@ -323,7 +323,7 @@ describe('PaymentRedirectService', () => {
       expect(redirectUrl).toContain('payment_status=SUCCESS');
     });
 
-    it('should stop polling at the wait budget when Directus asks for too many attempts', async () => {
+    it('should stop polling at the maximum wait when Directus asks for too many attempts', async () => {
       const service = await invokeService();
       mockStrategy('EVOXPAY', 'status');
       getPaymentConfig.mockResolvedValue({
@@ -347,12 +347,12 @@ describe('PaymentRedirectService', () => {
       const redirectUrl = await promise;
       vi.useRealTimers();
 
-      // Calls at 0, 9 and 18 s: a 4th one at 27 s would pass the 20 s budget.
+      // Calls at 0, 9 and 18 s: a 4th one at 27 s would pass the 20 s maximum wait.
       expect(api.getV0PaymentsPaymentIdStatus).toHaveBeenCalledTimes(3);
       expect(redirectUrl).toContain('payment_status=PENDING');
       expect(warn).toHaveBeenCalledWith(
         expect.objectContaining({
-          event: 'PAYMENT_POLL_BUDGET_REACHED',
+          event: 'PAYMENT_MAX_WAIT_REACHED',
           step: 'payment_status_poll',
           payment_id: 'payment333',
           attempts: 3,

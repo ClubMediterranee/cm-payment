@@ -41,9 +41,9 @@ retry, 20 seconds by default, whatever attempts and delays Directus sets.
 
 #### Scenario: Polling settings too high
 
-- **WHEN** Directus sets status polling attempts and delay whose product exceeds the budget
-- **THEN** the server stops polling once the budget is reached, returns the last status and logs
-  `PAYMENT_POLL_BUDGET_REACHED`
+- **WHEN** Directus sets status polling attempts and delay whose product exceeds the maximum wait
+- **THEN** the server stops polling once the maximum wait is reached, returns the last status and logs
+  `PAYMENT_MAX_WAIT_REACHED`
 
 ### Requirement: No SPA fallback for API and asset paths
 

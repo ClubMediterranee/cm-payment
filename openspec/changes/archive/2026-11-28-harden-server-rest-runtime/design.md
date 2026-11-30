@@ -23,15 +23,15 @@ touching them. _Rejected: a Ts.ED decorator per endpoint_ (easy to forget on new
 
 - `HttpClient`: `timeout` from the setting `HTTP_CLIENT_TIMEOUT_MS`, default `8000` ms, for every call. A timeout
   becomes the existing error path (`throwException`, gateway error).
-- `/api` proxy: the same budget through the proxy's request timeout option (checked against the installed
+- `/api` proxy: the same timeout through the proxy's request timeout option (checked against the installed
   `@fastify/reply-from` version during implementation).
 
-### D3. A time budget for `payment_redirect`
+### D3. A maximum wait for `payment_redirect`
 
-`poll()` and `retry()` take a `budgetMs` (default `20000`): no new attempt starts when `elapsed + delay` would pass it,
+`poll()` and `retry()` take a `maxWaitMs` (default `20000`): no new attempt starts when `elapsed + delay` would pass it,
 and the last result (or error) is returned. With the 8 s call timeout the worst case stays under 30 s (20 s of waiting
 plus one call). Directus can still lower the attempts or delays; it can no longer push the request past CloudFront.
-Each cut is logged (`event: PAYMENT_POLL_BUDGET_REACHED`) so the team sees when Directus values are too high.
+Each cut is logged (`event: PAYMENT_MAX_WAIT_REACHED`) so the team sees when Directus values are too high.
 
 ### D4. SPA fallback: 404 for `/rest/*` and `/assets/*`
 
@@ -70,7 +70,7 @@ values).
 
 - [A slow but valid upstream call now fails after 8 s] → the value is a setting; the stress test and the logs give the
   real durations.
-- [The budget cuts a payment confirmation that was about to succeed] → the user lands on the pending page as today when
+- [The maximum wait cuts a payment confirmation that was about to succeed] → the user lands on the pending page as today when
   attempts run out; the log makes it visible.
 - [Staging now fails to start when `/mfe` is missing] → wanted: same behaviour as production.
 
@@ -92,11 +92,11 @@ bff` against the local server only, so the Club Med API clients are not regenera
 - **Simplify pass.** One source per setting: `config/utils` resolves `APP_ENV_LEVEL` (`local` when unset or empty)
   and `HTTP_CLIENT_TIMEOUT_MS`, read by the HTTP client, the `/api` proxy, `/rest/version` and the bootstrap log.
   `config/http/paths.ts` holds `REST_MOUNT_PATH` and the prefix matcher shared by the CORS and cache-control plugins;
-  `poll()` and `retry()` share `startWaitBudget()`; all the 404 and SPA routes are built with `toMountRoute()`. The
+  `poll()` and `retry()` share `startMaxWait()`; all the 404 and SPA routes are built with `toMountRoute()`. The
   Dockerfile sets `APP_ENV_LEVEL` last so the runtime layers stay cached across environments.
 - **Not done.** Answering through Ts.ED's not-found handler (`reply.callNotFound()`) or serving `index.html` only to
   HTML navigations would change the 404 bodies and routing: left for a separate change.
 
 ## Open Questions
 
-- Budget and timeout values (`20000` / `8000` ms): to confirm with the team.
+- Maximum wait and timeout values (`20000` / `8000` ms): to confirm with the team.

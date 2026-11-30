@@ -23,11 +23,11 @@ import { poll } from './utils/poll.js';
 import { resolveBooking } from './utils/resolveBooking.js';
 import { retry } from './utils/retry.js';
 
-const logBudgetReached =
+const logMaxWaitReached =
   (step: string, paymentId: string) =>
   ({ attempts, elapsedMs }: { attempts: number; elapsedMs: number }) =>
     logger().warn({
-      event: 'PAYMENT_POLL_BUDGET_REACHED',
+      event: 'PAYMENT_MAX_WAIT_REACHED',
       step,
       payment_id: paymentId,
       attempts,
@@ -141,7 +141,7 @@ export class PaymentRedirectService {
       {
         attempts: settings.dtmf_redirect_retry_attempts,
         delay: settings.dtmf_redirect_retry_delay_ms,
-        onBudgetReached: logBudgetReached('dtmf_redirect_retry', paymentId),
+        onMaxWaitReached: logMaxWaitReached('dtmf_redirect_retry', paymentId),
       },
     );
   }
@@ -255,7 +255,7 @@ export class PaymentRedirectService {
     const response = await poll(() => getV0PaymentsPaymentIdStatus(paymentId), {
       attempts: settings.payment_status_poll_attempts,
       delay: settings.payment_status_poll_delay_ms,
-      onBudgetReached: logBudgetReached('payment_status_poll', paymentId),
+      onMaxWaitReached: logMaxWaitReached('payment_status_poll', paymentId),
       continue: (res) => res.finalisePaymentResponse.paiement.statutPaiement === 'PENDING',
     });
 
