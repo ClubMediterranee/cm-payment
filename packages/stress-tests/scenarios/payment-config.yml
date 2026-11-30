@@ -7,6 +7,9 @@ config:
   processor: ../processors/cloudfront.cjs
   http:
     timeout: 10
+    # Per worker. Without it Artillery opens one TLS connection per virtual user and the run measures the network of the
+    # load generator (see README, "Results") instead of the server.
+    pool: 10
   phases:
     - name: warm-up
       duration: 30

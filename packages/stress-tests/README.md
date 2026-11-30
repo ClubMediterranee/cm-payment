@@ -104,6 +104,7 @@ CI, the corporate proxy.
 | 2026-11-27 | `2c89c96` + Ts.ED 8.50.0            | full                                           | local server (macOS dev machine), staging Directus | 12 255   | 1 ms            | 2 ms   | 3 ms     | 0                       |
 | 2026-11-27 | `2c89c96` + Ts.ED 8.50.0            | full, built server (`node dist`, port 8090)    | local server (macOS dev machine), staging Directus | 12 255   | 0 ms            | 1 ms   | 2 ms     | 0                       |
 | 2026-11-27 | `1152cf6` (staging `1.1.0-beta.5`)  | full, GitLab CI (`WORKFLOW=stress`, 4 workers) | staging server, staging Directus                   | 12 255   | 24 ms           | 86 ms  | 87 ms    | 0                       |
+| 2026-11-30 | `41891c2` (staging, MR !92)         | full, GitLab CI (`WORKFLOW=stress`, 4 workers) | staging server, staging Directus                   | 12 255   | 25 ms           | 86 ms  | 99 ms    | 0                       |
 
 Without cache, Directus throttles from about 30 rps (`SERVICE_UNAVAILABLE`, "Under pressure", returned as `500`) and
 requests time out at 50 rps. `@tsed/platform-cache` passes `ttl` to cache-manager 5 in milliseconds, so `ttl: 300`
@@ -112,6 +113,17 @@ cached for 300 ms: Directus was still called about 4 times per second, with stal
 
 On staging from CI (job 2702627, 32-CPU runner through the CI proxy) the latency includes the network, the load balancer
 and the proxy: median 24 ms, p95 86 ms, max 187 ms, every request `200`, 54 rps on average.
+
+On 2026-11-30 (job 2709701, same setup) the latency is equivalent: max 535 ms, every request `200` and a CloudFront miss
+(`/rest` is `no-store`). During the spike some sessions last up to 3.3 s (`session_length` p99 3.1 s) while the response
+time stays under 190 ms: the wait is outside the measured response time, and its cause (runner, proxy or CloudFront) is
+not established. The thresholds do not cover `session_length`.
+
+Up to 2026-11-30 the scenario opened one TLS connection per virtual user (150/s during the spike). From a macOS machine on
+Wi-Fi that run failed on staging (3 515 failed users, nearly all socket timeouts), while the same 150 rps with
+`http.pool: 10` passed 13 minutes later: 20 s at 50 rps then 30 s at 150 rps, 5 500 requests, p95 41 ms, p99 78 ms, 0
+failure. Since then the scenario reuses its connections (10 per worker): **the later runs are not comparable with the rows
+above**, and the connection opening is no longer covered.
 
 ## Next endpoints
 
