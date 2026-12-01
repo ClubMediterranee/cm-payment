@@ -116,6 +116,27 @@ describe('PaymentScheduleNormalizer', () => {
       });
     });
 
+    it('should normalize yyyymmdd deadlines to iso dates', async () => {
+      const normalizer = await DITest.invoke(PaymentScheduleNormalizer);
+
+      const result = normalizer.normalize(
+        {
+          currency: 'EUR',
+          commission_included: false,
+          households: [
+            {
+              attendees: [],
+              total: 500,
+              deposit_repayment_schedule: [{ expected_payment_amount: 500, deadline: '20270107' }],
+            },
+          ],
+        } as ProposalPaymentScheduleModelV1,
+        Action.PAYMENT_SOLDE,
+      );
+
+      expect(result.payment_schedules).toEqual([{ amount: 500, deadline: '2027-01-07' }]);
+    });
+
     it('should normalize ProposalPaymentScheduleModelV1 with missing currency', async () => {
       const normalizer = await DITest.invoke(PaymentScheduleNormalizer);
 

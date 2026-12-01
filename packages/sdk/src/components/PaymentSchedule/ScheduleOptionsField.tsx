@@ -89,7 +89,9 @@ export const ScheduleOptionsField = ({ field }: ScheduleOptionsFieldProps) => {
                   ? renderTemplate(deposit.description, {
                       deposit: <span className="font-semibold">{formattedAmount}</span>,
                       balance: <span className="font-semibold">{formattedBalance}</span>,
-                      deadline: <span className="font-semibold">{formatDate(deadline)}</span>,
+                      deadline: (
+                        <span className="font-semibold">{formatDate(deadline, locale)}</span>
+                      ),
                     })
                   : full.description
               }

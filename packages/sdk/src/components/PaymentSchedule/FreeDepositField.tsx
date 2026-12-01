@@ -33,7 +33,7 @@ export const FreeDepositField = () => {
         </p>
         {deadline && (
           <p className="text-b4">
-            {content.freeDeposit.before} {formatDate(deadline)}
+            {content.freeDeposit.before} {formatDate(deadline, locale)}
           </p>
         )}
       </div>
