@@ -2593,6 +2593,22 @@
   },
   {
     "status": "published",
+    "key": "errors.codes.CUSTOMER_NOT_AUTHORIZED",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "You are not allowed to make this payment."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Vous n'êtes pas autorisé à effectuer ce paiement."
+      }
+    ]
+  },
+  {
+    "status": "published",
     "key": "errors.codes.NOT_FOUND",
     "type": "string",
     "context": null,
