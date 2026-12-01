@@ -2609,6 +2609,86 @@
   },
   {
     "status": "published",
+    "key": "errors.codes.INVALID_EMAIL",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "Invalid email address."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Adresse e-mail invalide."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.INVALID_PHONE",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "Invalid phone number."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Numéro de téléphone invalide."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.PAYMENT_ALREADY_DONE",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "A payment has already been made for this booking."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Un paiement a déjà été effectué pour cette réservation."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.PAYMENT_ALREADY_IN_PROGRESS",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "A payment is already in progress for this booking."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Un paiement est déjà en cours pour cette réservation."
+      }
+    ]
+  },
+  {
+    "status": "published",
+    "key": "errors.codes.PAYMENT_ALREADY_SCHEDULED",
+    "type": "string",
+    "context": null,
+    "translations": [
+      {
+        "languages_code": "en-US",
+        "value": "The automatic final payment is planned for today for this booking, the payment link is not available."
+      },
+      {
+        "languages_code": "fr-FR",
+        "value": "Le paiement automatique du solde est prévu aujourd'hui pour cette réservation, le lien de paiement n'est pas disponible."
+      }
+    ]
+  },
+  {
+    "status": "published",
     "key": "errors.codes.NOT_FOUND",
     "type": "string",
     "context": null,
