@@ -3,6 +3,7 @@ services:
     build:
       args:
         - NODE_ENV=${NODE_ENV:-development}
+        - APP_ENV_LEVEL=${APP_ENV_LEVEL:-}
       context: .
       dockerfile: Dockerfile
     ports:

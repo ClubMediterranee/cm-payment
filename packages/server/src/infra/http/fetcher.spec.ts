@@ -136,6 +136,16 @@ describe('fetcher', () => {
     );
   });
 
+  it('gives the writes a longer timeout than the other calls', async () => {
+    await fetcher({ url: '/v1/payments/123/notify', method: 'POST' });
+    await fetcher({ url: '/v0/payments/123/status', method: 'GET' });
+
+    const [[notify], [status]] = mockHttpClient.fetch.mock.calls;
+
+    expect(notify.timeout).toBe(20000);
+    expect(status).not.toHaveProperty('timeout');
+  });
+
   it('should use empty params object when params not provided', async () => {
     await fetcher({
       url: '/test',

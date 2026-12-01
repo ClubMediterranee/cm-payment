@@ -2,6 +2,7 @@ import { constant, context, inject } from '@tsed/di';
 import { PlatformContext } from '@tsed/platform-http';
 
 import { HttpClient } from './HttpClient.js';
+import { getRouteTimeout } from './routeTimeouts.js';
 
 export const fetcher = async <T>({
   url,
@@ -26,6 +27,8 @@ export const fetcher = async <T>({
   const authorization = $ctx?.request.headers.authorization;
   const apiKey = $ctx?.request.headers['x-api-key'] || constant<string>('CLUBMED_API_KEY', '');
 
+  const timeout = getRouteTimeout(method, url);
+
   return httpClient.fetch({
     callee,
     url: baseURL + url,
@@ -39,5 +42,6 @@ export const fetcher = async <T>({
       ...(authorization ? { Authorization: authorization } : {}),
     },
     data,
+    ...(timeout ? { timeout } : {}),
   });
 };

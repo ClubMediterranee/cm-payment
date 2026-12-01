@@ -1,4 +1,4 @@
-import { Injectable } from '@tsed/di';
+import { constant, Injectable } from '@tsed/di';
 import { Exception } from '@tsed/exceptions';
 import axios, {
   AxiosError,
@@ -15,8 +15,16 @@ import omit from 'lodash/omit.js';
 
 import type { HttpClientOptions } from './HttpClientOptions.js';
 import { HttpLogClient } from './HttpLogClient.js';
+import { HTTP_CLIENT_TIMEOUT_MS } from '../../config/utils/index.js';
 import { interpolate } from './utils/interpolate.js';
 import { serializeBulk } from './utils/serializeBulk.js';
+
+export const getHttpClientTimeout = () =>
+  Number(constant('HTTP_CLIENT_TIMEOUT_MS')) || HTTP_CLIENT_TIMEOUT_MS;
+
+// Axios error codes of a request that hit `timeout` (`ETIMEDOUT` with `transitional.clarifyTimeoutError`).
+const isTimeout = (error: AxiosError) =>
+  error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT';
 
 @Injectable()
 export class HttpClient<
@@ -117,6 +125,7 @@ export class HttpClient<
    */
   protected create(opts?: CreateAxiosDefaults) {
     const instance = axios.create({
+      timeout: getHttpClientTimeout(),
       ...opts,
       baseURL: this.baseURL,
       headers: opts?.headers,
@@ -139,9 +148,11 @@ export class HttpClient<
     const { status, headers, data, statusText } = error?.response || {};
     const message = this.getErrorMessage(data);
 
+    const timedOut = isTimeout(error);
+
     const exception = new Exception(
-      status || 500,
-      message || statusText || 'Internal Server Error',
+      status || (timedOut ? 504 : 500),
+      message || statusText || (timedOut ? 'Gateway Timeout' : 'Internal Server Error'),
       error.response?.data,
     );
 

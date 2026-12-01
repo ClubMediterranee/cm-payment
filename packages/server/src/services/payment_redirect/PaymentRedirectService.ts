@@ -1,4 +1,4 @@
-import { constant, Inject, Service } from '@tsed/di';
+import { constant, Inject, logger, Service } from '@tsed/di';
 
 import {
   Action,
@@ -22,6 +22,20 @@ import { mapBillingDetails } from './utils/mapBillingDetails.js';
 import { poll } from './utils/poll.js';
 import { resolveBooking } from './utils/resolveBooking.js';
 import { retry } from './utils/retry.js';
+
+const logMaxWaitReached =
+  (step: string, paymentId: string) =>
+  ({ attempts, elapsedMs }: { attempts: number; elapsedMs: number }) =>
+    logger().warn({
+      event: 'PAYMENT_MAX_WAIT_REACHED',
+      step,
+      payment_id: paymentId,
+      attempts,
+      elapsed_ms: elapsedMs,
+    });
+
+/** A timed out redirect request may have been processed: sending it again could start a second DTMF redirect. */
+const isNotGatewayTimeout = (error: unknown) => (error as { status?: number })?.status !== 504;
 
 const MANUAL_CONNECTION_TYPE = 'Manual';
 
@@ -130,6 +144,8 @@ export class PaymentRedirectService {
       {
         attempts: settings.dtmf_redirect_retry_attempts,
         delay: settings.dtmf_redirect_retry_delay_ms,
+        shouldRetry: isNotGatewayTimeout,
+        onMaxWaitReached: logMaxWaitReached('dtmf_redirect_retry', paymentId),
       },
     );
   }
@@ -243,6 +259,7 @@ export class PaymentRedirectService {
     const response = await poll(() => getV0PaymentsPaymentIdStatus(paymentId), {
       attempts: settings.payment_status_poll_attempts,
       delay: settings.payment_status_poll_delay_ms,
+      onMaxWaitReached: logMaxWaitReached('payment_status_poll', paymentId),
       continue: (res) => res.finalisePaymentResponse.paiement.statutPaiement === 'PENDING',
     });
 
