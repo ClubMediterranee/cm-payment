@@ -161,6 +161,12 @@
   "errors.codes.BOOKING_NOT_VALIDATED": "Бронирование необходимо подтвердить перед оплатой дополнительных услуг.",
   "errors.codes.BIRTHDATE_CHANGED_AFTER_OPTION_CREATION": "Дата рождения путешественника была изменена после создания опции.",
   "errors.codes.FORBIDDEN": "У вас нет права выполнить этот платёж.",
+  "errors.codes.CUSTOMER_NOT_AUTHORIZED": "У вас нет права выполнить этот платёж.",
+  "errors.codes.INVALID_EMAIL": "Недействительный адрес электронной почты.",
+  "errors.codes.INVALID_PHONE": "Недействительный номер телефона.",
+  "errors.codes.PAYMENT_ALREADY_DONE": "Оплата этого бронирования уже произведена.",
+  "errors.codes.PAYMENT_ALREADY_IN_PROGRESS": "Оплата этого бронирования уже выполняется.",
+  "errors.codes.PAYMENT_ALREADY_SCHEDULED": "Автоматический окончательный платёж по этому бронированию запланирован на сегодня, ссылка для оплаты недоступна.",
   "errors.codes.NOT_FOUND": "Бронирование или предложение не найдено.",
   "errors.codes.GONE": "Этот платёж больше не доступен."
 }

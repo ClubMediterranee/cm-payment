@@ -161,6 +161,12 @@
   "errors.codes.BOOKING_NOT_VALIDATED": "Bokningen måste godkännas innan tilläggstjänster kan betalas.",
   "errors.codes.BIRTHDATE_CHANGED_AFTER_OPTION_CREATION": "En resenärs födelsedatum har ändrats sedan tilläggstjänsten skapades.",
   "errors.codes.FORBIDDEN": "Du har inte tillåtelse att göra den här betalningen.",
+  "errors.codes.CUSTOMER_NOT_AUTHORIZED": "Du har inte tillåtelse att göra den här betalningen.",
+  "errors.codes.INVALID_EMAIL": "Ogiltig e-postadress.",
+  "errors.codes.INVALID_PHONE": "Ogiltigt telefonnummer.",
+  "errors.codes.PAYMENT_ALREADY_DONE": "En betalning har redan genomförts för den här bokningen.",
+  "errors.codes.PAYMENT_ALREADY_IN_PROGRESS": "En betalning pågår redan för den här bokningen.",
+  "errors.codes.PAYMENT_ALREADY_SCHEDULED": "Den automatiska slutbetalningen för den här bokningen är planerad till idag, betalningslänken är inte tillgänglig.",
   "errors.codes.NOT_FOUND": "Bokningen eller förslaget hittades inte.",
   "errors.codes.GONE": "Den här betalningen är inte längre tillgänglig."
 }

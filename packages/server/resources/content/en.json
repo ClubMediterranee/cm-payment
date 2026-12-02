@@ -161,6 +161,12 @@
   "errors.codes.BOOKING_NOT_VALIDATED": "The booking must be validated before paying for services in option.",
   "errors.codes.BIRTHDATE_CHANGED_AFTER_OPTION_CREATION": "A traveller's birthdate has been modified since the option was created.",
   "errors.codes.FORBIDDEN": "You are not allowed to make this payment.",
+  "errors.codes.CUSTOMER_NOT_AUTHORIZED": "You are not allowed to make this payment.",
+  "errors.codes.INVALID_EMAIL": "Invalid email address.",
+  "errors.codes.INVALID_PHONE": "Invalid phone number.",
+  "errors.codes.PAYMENT_ALREADY_DONE": "A payment has already been made for this booking.",
+  "errors.codes.PAYMENT_ALREADY_IN_PROGRESS": "A payment is already in progress for this booking.",
+  "errors.codes.PAYMENT_ALREADY_SCHEDULED": "The automatic final payment is planned for today for this booking, the payment link is not available.",
   "errors.codes.NOT_FOUND": "The booking or the proposal could not be found.",
   "errors.codes.GONE": "This payment is no longer available."
 }

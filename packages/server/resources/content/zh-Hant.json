@@ -161,6 +161,12 @@
   "errors.codes.BOOKING_NOT_VALIDATED": "支付選購服務之前，必須先確認預訂。",
   "errors.codes.BIRTHDATE_CHANGED_AFTER_OPTION_CREATION": "自建立選購服務以來，有旅客的出生日期已被修改。",
   "errors.codes.FORBIDDEN": "您無權進行此項付款。",
+  "errors.codes.CUSTOMER_NOT_AUTHORIZED": "您無權進行此項付款。",
+  "errors.codes.INVALID_EMAIL": "電子郵件地址無效。",
+  "errors.codes.INVALID_PHONE": "電話號碼無效。",
+  "errors.codes.PAYMENT_ALREADY_DONE": "此預訂已完成付款。",
+  "errors.codes.PAYMENT_ALREADY_IN_PROGRESS": "此預訂的付款正在處理中。",
+  "errors.codes.PAYMENT_ALREADY_SCHEDULED": "此預訂的尾款已安排於今天自動支付，付款連結不可用。",
   "errors.codes.NOT_FOUND": "找不到該預訂或方案。",
   "errors.codes.GONE": "此付款已不可用。"
 }

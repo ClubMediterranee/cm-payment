@@ -161,6 +161,12 @@
   "errors.codes.BOOKING_NOT_VALIDATED": "Die Buchung muss bestätigt sein, bevor optionale Leistungen bezahlt werden können.",
   "errors.codes.BIRTHDATE_CHANGED_AFTER_OPTION_CREATION": "Das Geburtsdatum eines Reisenden wurde seit der Erstellung der Option geändert.",
   "errors.codes.FORBIDDEN": "Sie sind nicht berechtigt, diese Zahlung vorzunehmen.",
+  "errors.codes.CUSTOMER_NOT_AUTHORIZED": "Sie sind nicht berechtigt, diese Zahlung vorzunehmen.",
+  "errors.codes.INVALID_EMAIL": "Ungültige E-Mail-Adresse.",
+  "errors.codes.INVALID_PHONE": "Ungültige Telefonnummer.",
+  "errors.codes.PAYMENT_ALREADY_DONE": "Für diese Buchung wurde bereits eine Zahlung vorgenommen.",
+  "errors.codes.PAYMENT_ALREADY_IN_PROGRESS": "Für diese Buchung ist bereits eine Zahlung in Bearbeitung.",
+  "errors.codes.PAYMENT_ALREADY_SCHEDULED": "Die automatische Restzahlung für diese Buchung ist für heute geplant, der Zahlungslink ist nicht verfügbar.",
   "errors.codes.NOT_FOUND": "Die Buchung oder das Angebot wurde nicht gefunden.",
   "errors.codes.GONE": "Diese Zahlung ist nicht mehr verfügbar."
 }

@@ -161,6 +161,12 @@
   "errors.codes.BOOKING_NOT_VALIDATED": "オプションサービスのお支払い前に、予約を確定する必要があります。",
   "errors.codes.BIRTHDATE_CHANGED_AFTER_OPTION_CREATION": "オプション作成後に旅行者の生年月日が変更されました。",
   "errors.codes.FORBIDDEN": "このお支払いを行う権限がありません。",
+  "errors.codes.CUSTOMER_NOT_AUTHORIZED": "このお支払いを行う権限がありません。",
+  "errors.codes.INVALID_EMAIL": "メールアドレスが無効です。",
+  "errors.codes.INVALID_PHONE": "電話番号が無効です。",
+  "errors.codes.PAYMENT_ALREADY_DONE": "この予約のお支払いはすでに完了しています。",
+  "errors.codes.PAYMENT_ALREADY_IN_PROGRESS": "この予約のお支払いはすでに処理中です。",
+  "errors.codes.PAYMENT_ALREADY_SCHEDULED": "この予約の残金の自動お支払いが本日予定されているため、お支払いリンクはご利用いただけません。",
   "errors.codes.NOT_FOUND": "予約または提案が見つかりません。",
   "errors.codes.GONE": "このお支払いは利用できなくなりました。"
 }

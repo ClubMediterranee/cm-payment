@@ -161,6 +161,12 @@
   "errors.codes.BOOKING_NOT_VALIDATED": "La reserva debe estar validada antes de pagar los servicios en opción.",
   "errors.codes.BIRTHDATE_CHANGED_AFTER_OPTION_CREATION": "La fecha de nacimiento de un viajero se ha modificado desde la creación de la opción.",
   "errors.codes.FORBIDDEN": "No está autorizado para realizar este pago.",
+  "errors.codes.CUSTOMER_NOT_AUTHORIZED": "No está autorizado para realizar este pago.",
+  "errors.codes.INVALID_EMAIL": "Dirección de correo electrónico no válida.",
+  "errors.codes.INVALID_PHONE": "Número de teléfono no válido.",
+  "errors.codes.PAYMENT_ALREADY_DONE": "Ya se ha realizado un pago para esta reserva.",
+  "errors.codes.PAYMENT_ALREADY_IN_PROGRESS": "Ya hay un pago en curso para esta reserva.",
+  "errors.codes.PAYMENT_ALREADY_SCHEDULED": "El pago final automático de esta reserva está previsto para hoy, el enlace de pago no está disponible.",
   "errors.codes.NOT_FOUND": "No se ha encontrado la reserva o la propuesta.",
   "errors.codes.GONE": "Este pago ya no está disponible."
 }

@@ -161,6 +161,12 @@
   "errors.codes.BOOKING_NOT_VALIDATED": "Бронювання потрібно підтвердити перед оплатою додаткових послуг.",
   "errors.codes.BIRTHDATE_CHANGED_AFTER_OPTION_CREATION": "Дату народження мандрівника було змінено після створення опції.",
   "errors.codes.FORBIDDEN": "У вас немає права виконати цей платіж.",
+  "errors.codes.CUSTOMER_NOT_AUTHORIZED": "У вас немає права виконати цей платіж.",
+  "errors.codes.INVALID_EMAIL": "Недійсна адреса електронної пошти.",
+  "errors.codes.INVALID_PHONE": "Недійсний номер телефону.",
+  "errors.codes.PAYMENT_ALREADY_DONE": "За це бронювання вже здійснено оплату.",
+  "errors.codes.PAYMENT_ALREADY_IN_PROGRESS": "Оплата за це бронювання вже виконується.",
+  "errors.codes.PAYMENT_ALREADY_SCHEDULED": "Автоматичний остаточний платіж за це бронювання заплановано на сьогодні, посилання для оплати недоступне.",
   "errors.codes.NOT_FOUND": "Бронювання або пропозицію не знайдено.",
   "errors.codes.GONE": "Цей платіж більше не доступний."
 }

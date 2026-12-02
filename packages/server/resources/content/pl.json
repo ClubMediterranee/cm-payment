@@ -161,6 +161,12 @@
   "errors.codes.BOOKING_NOT_VALIDATED": "Rezerwacja musi zostać zatwierdzona przed opłaceniem usług opcjonalnych.",
   "errors.codes.BIRTHDATE_CHANGED_AFTER_OPTION_CREATION": "Data urodzenia podróżnego została zmieniona po utworzeniu opcji.",
   "errors.codes.FORBIDDEN": "Nie mają Państwo uprawnień do dokonania tej płatności.",
+  "errors.codes.CUSTOMER_NOT_AUTHORIZED": "Nie mają Państwo uprawnień do dokonania tej płatności.",
+  "errors.codes.INVALID_EMAIL": "Nieprawidłowy adres e-mail.",
+  "errors.codes.INVALID_PHONE": "Nieprawidłowy numer telefonu.",
+  "errors.codes.PAYMENT_ALREADY_DONE": "Za tę rezerwację dokonano już płatności.",
+  "errors.codes.PAYMENT_ALREADY_IN_PROGRESS": "Płatność za tę rezerwację jest już w toku.",
+  "errors.codes.PAYMENT_ALREADY_SCHEDULED": "Automatyczna płatność końcowa za tę rezerwację jest zaplanowana na dziś, link do płatności jest niedostępny.",
   "errors.codes.NOT_FOUND": "Nie znaleziono rezerwacji lub oferty.",
   "errors.codes.GONE": "Ta płatność nie jest już dostępna."
 }
