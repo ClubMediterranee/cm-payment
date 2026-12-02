@@ -4,8 +4,13 @@ export const loadEvent = { action: '', name: 'load' } as const;
 
 export const loadEndEvent = { action: '', name: 'load_end' } as const;
 
-export const submitEvent = (data: { provider_id: string; amount: number; currency: string }) =>
-  ({ action: 'click', name: 'submit', data }) as const;
+export const submitEvent = (data: {
+  provider_id: string;
+  amount: number;
+  currency: string;
+  category_payment_method: string;
+  payment_count: number | null;
+}) => ({ action: 'click', name: 'submit', data }) as const;
 
 export const redirectEvent = (url: string) =>
   ({ action: '', name: 'redirect', data: { url } }) as const;

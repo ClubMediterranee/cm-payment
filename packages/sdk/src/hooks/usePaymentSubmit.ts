@@ -11,6 +11,7 @@ import { useTokenRetry } from './useTokenRetry';
 import { useCapsConfigContext } from './utils/useCapsConfigContext';
 import { useFormContext } from './utils/useForm';
 import { useProviderIntegrationMode } from './utils/useProviderIntegrationMode';
+import { useWatchedPaymentProvider } from './utils/useWatchedPaymentProvider';
 
 export type UsePaymentSubmitParams = {
   targetIframe?: RefObject<HTMLIFrameElement>;
@@ -21,6 +22,7 @@ export const usePaymentSubmit = ({ targetIframe }: UsePaymentSubmitParams = {}) 
   const { content } = useCapsConfigContext();
   const methods = useFormContext();
   const { iframe, custom } = useProviderIntegrationMode();
+  const watchedPaymentProvider = useWatchedPaymentProvider();
 
   const { mutate, ...mutationProps } = usePaymentRedirect({
     onError: (error) => {
@@ -59,6 +61,11 @@ export const usePaymentSubmit = ({ targetIframe }: UsePaymentSubmitParams = {}) 
             provider_id: data.provider_id,
             amount: Number(data.amount),
             currency: data.currency,
+            category_payment_method: watchedPaymentProvider?.category_payment_method ?? '',
+            payment_count:
+              Object.values(watchedPaymentProvider?.payment_conditions ?? {})
+                .flat()
+                .find(({ id }) => id === data.payment_condition_id)?.payment_count || null,
           }),
         );
         mutate(data);

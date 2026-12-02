@@ -16,6 +16,7 @@ export const buildConfirmationUrl = ({
   locale,
   action,
   categoryPaymentMethod,
+  templateId,
 }: {
   callbackUrl: string | null;
   paymentData: PaymentData;
@@ -24,6 +25,7 @@ export const buildConfirmationUrl = ({
   locale?: string | null;
   action?: string | null;
   categoryPaymentMethod?: string | null;
+  templateId?: string | null;
 }) => {
   if (!callbackUrl) {
     throw new Error('callback_url is required');
@@ -39,6 +41,7 @@ export const buildConfirmationUrl = ({
     locale,
     action,
     category_payment_method: categoryPaymentMethod,
+    template_id: templateId,
   }).forEach(([key, value]) => {
     if (value) {
       url.searchParams.set(key, value);

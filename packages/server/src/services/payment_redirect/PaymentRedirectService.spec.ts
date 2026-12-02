@@ -229,6 +229,25 @@ describe('PaymentRedirectService', () => {
       expect(params.get('category_payment_method')).toBe('CreditCard');
     });
 
+    it('should include the template_id chosen for the payment link in callback URL', async () => {
+      const service = await invokeService();
+      mockStrategy('HIPAY', 'notify');
+
+      vi.mocked(api.postV1PaymentsPaymentIdNotify).mockResolvedValue({} as any);
+
+      const redirectUrl = await service.handlePaymentRedirect('payment777', {
+        callback_url: 'https://example.com/callback',
+        provider_id: 'HIPAY',
+        template_id: '4',
+        status: 'captured',
+      });
+
+      expect(new URL(redirectUrl).searchParams.get('template_id')).toBe('4');
+      expect(api.postV1PaymentsPaymentIdNotify).toHaveBeenCalledWith('payment777', {
+        provider_response: 'status=captured',
+      });
+    });
+
     it('should not forward action to the provider notification', async () => {
       const service = await invokeService();
       mockStrategy('HIPAY', 'notify');
@@ -491,6 +510,7 @@ describe('PaymentRedirectService', () => {
       expect(result.payment?.callbacks.callback_url).toContain(
         'category_payment_method=CreditCard',
       );
+      expect(result.payment?.callbacks.callback_url).toContain('template_id=6');
       expect(result.payment?.callbacks.callback_url).toContain(
         `${BASE_URL}/rest/payment_redirect/PAY1`,
       );

@@ -12,6 +12,7 @@ import * as useFormModule from './utils/useForm';
 import * as useProviderIntegrationModeModule from './utils/useProviderIntegrationMode';
 import { defaultContent } from '../content/default';
 import { CapsApiError } from '../utils/apiError';
+import * as useWatchedPaymentProviderModule from './utils/useWatchedPaymentProvider';
 
 vi.mock('./utils/useProviderIntegrationMode');
 
@@ -65,6 +66,10 @@ describe('usePaymentSubmit', () => {
     vi.spyOn(useTokenRetryModule, 'useTokenRetry').mockReturnValue({
       handleTokenValidationError: mockHandleTokenValidationError,
     });
+
+    vi.spyOn(useWatchedPaymentProviderModule, 'useWatchedPaymentProvider').mockReturnValue(
+      undefined,
+    );
 
     vi.spyOn(useProviderIntegrationModeModule, 'useProviderIntegrationMode').mockReturnValue({
       iframe: false,
@@ -136,10 +141,71 @@ describe('usePaymentSubmit', () => {
     expect(onEventMock).toHaveBeenCalledWith({
       action: 'click',
       name: 'submit',
-      data: { provider_id: 'P1', amount: 1250, currency: 'EUR' },
+      data: {
+        provider_id: 'P1',
+        amount: 1250,
+        currency: 'EUR',
+        category_payment_method: '',
+        payment_count: null,
+      },
     });
     expect(onEventMock.mock.invocationCallOrder[0]).toBeLessThan(
       mockMutate.mock.invocationCallOrder[0],
+    );
+  });
+
+  it('should emit a null payment_count when the chosen option has no installments', async () => {
+    vi.spyOn(useWatchedPaymentProviderModule, 'useWatchedPaymentProvider').mockReturnValue({
+      category_payment_method: 'BankTransfer',
+      payment_conditions: { pix: [{ id: 'C0', payment_count: 0 }] },
+    } as unknown as ReturnType<typeof useWatchedPaymentProviderModule.useWatchedPaymentProvider>);
+    mockGetValues.mockReturnValue({
+      provider_id: 'EGCPIX',
+      amount: '5328',
+      currency: 'EUR',
+      payment_condition_id: 'C0',
+    });
+    const { result } = renderHook(() => usePaymentSubmit());
+
+    await result.current.handleSubmit({ preventDefault: vi.fn() } as any);
+
+    expect(onEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          category_payment_method: 'BankTransfer',
+          payment_count: null,
+        }),
+      }),
+    );
+  });
+
+  it('should emit the category of the payment method and the installment count of the chosen option', async () => {
+    vi.spyOn(useWatchedPaymentProviderModule, 'useWatchedPaymentProvider').mockReturnValue({
+      category_payment_method: 'CreditCard',
+      payment_conditions: {
+        visa: [
+          { id: 'C1', payment_count: 1 },
+          { id: 'C3', payment_count: 3 },
+        ],
+      },
+    } as unknown as ReturnType<typeof useWatchedPaymentProviderModule.useWatchedPaymentProvider>);
+    mockGetValues.mockReturnValue({
+      provider_id: 'P1',
+      amount: '1250.00',
+      currency: 'EUR',
+      payment_condition_id: 'C3',
+    });
+    const { result } = renderHook(() => usePaymentSubmit());
+
+    await result.current.handleSubmit({ preventDefault: vi.fn() } as any);
+
+    expect(onEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          category_payment_method: 'CreditCard',
+          payment_count: 3,
+        }),
+      }),
     );
   });
 
