@@ -80,7 +80,7 @@ export class ActionResolverService {
     action: Action | undefined,
     issuerType: OidcIssuerTypes,
   ) {
-    if (issuerType === OidcIssuerTypes.GO) {
+    if (issuerType === OidcIssuerTypes.PARTNERS) {
       return;
     }
 

@@ -339,10 +339,10 @@ describe('ActionResolverService', () => {
       ).rejects.toMatchObject({ status: 403 });
     });
 
-    it('lets the GO issuer pay a booking that the agency collects', async () => {
+    it('lets the PARTNERS issuer pay a booking that the agency collects', async () => {
       const result = await resolve(
         { ...payable, allowed_to_pay: false },
-        { issuerType: OidcIssuerTypes.GO },
+        { issuerType: OidcIssuerTypes.PARTNERS },
       );
 
       expect(result).toBe(Action.PAYMENT_SOLDE);

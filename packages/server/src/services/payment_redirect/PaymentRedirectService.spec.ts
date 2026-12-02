@@ -506,14 +506,17 @@ describe('PaymentRedirectService', () => {
       expect(api.postV1Payments).not.toHaveBeenCalled();
     });
 
-    it('creates the payment for the GO issuer even when the agency collects', async () => {
+    it('creates the payment for the PARTNERS issuer even when the agency collects', async () => {
       const service = await invokeService();
       vi.mocked(api.getV3CustomersCustomerIdBookingsBookingId).mockResolvedValue({
         allowed_to_pay: false,
         payment_status: 'UNPAID',
       } as any);
 
-      await service.createPaymentRedirect(baseBody, { ...context, issuerType: OidcIssuerTypes.GO });
+      await service.createPaymentRedirect(baseBody, {
+        ...context,
+        issuerType: OidcIssuerTypes.PARTNERS,
+      });
 
       expect(api.postV1Payments).toHaveBeenCalled();
     });
