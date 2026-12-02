@@ -22,11 +22,15 @@ export type CapsEmbedErrorCode =
   | 'REMOTE_LOAD_FAILED'
   | 'PROTOCOL_MISMATCH'
   | 'REACT_VERSION_UNSUPPORTED'
-  | 'ORIGIN_NOT_ALLOWED'
-  | 'FLOW_ERROR';
+  | 'ORIGIN_NOT_ALLOWED';
 
 export type CapsEmbedError = {
   code: CapsEmbedErrorCode;
+  message: string;
+};
+
+export type CapsPaymentError = {
+  code: string;
   message: string;
 };
 

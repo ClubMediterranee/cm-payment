@@ -1,16 +1,9 @@
-import type { BadRequestErrorModel, BadRequestModel } from '../__generated__/index.schemas';
+import type { CapsErrorModel } from '../__generated__/bff/index.schemas';
 import { getPaymentConfig } from '../providers/PaymentConfigProvider';
 import type { CapsSettings } from '../types/CapsSettings';
+import { CapsApiError, TECHNICAL_ERROR } from './apiError';
 
 export type FetcherConfig = Pick<CapsSettings, 'locale' | 'oidc' | 'api'>;
-
-type ErrorNode = BadRequestModel | BadRequestErrorModel;
-
-function findDeepestError(errors?: ErrorNode[]): ErrorNode | undefined {
-  if (!Array.isArray(errors) || errors.length === 0) return undefined;
-  const first = errors[0] as BadRequestModel;
-  return findDeepestError(first.errors) ?? first;
-}
 
 export const fetcher = async <T>({
   baseUrl,
@@ -61,14 +54,11 @@ export const fetcher = async <T>({
 
   const response = await fetch(endpoint, opts);
 
-  const json = await response.json();
-
   if (!response.ok) {
-    const deepest = findDeepestError(json.errors);
-    const errorDescription = deepest?.error_description ?? json.message;
+    const { code, message }: Partial<CapsErrorModel> = await response.json().catch(() => ({}));
 
-    throw new Error(errorDescription);
+    throw new CapsApiError(code ?? TECHNICAL_ERROR, response.status, message);
   }
 
-  return json;
+  return response.json();
 };

@@ -27,6 +27,13 @@ export interface ResolvedActionModel {
   action: ResolvedActionModelAction;
 }
 
+export interface CapsErrorModel {
+  /** @minLength 1 */
+  code: string;
+  /** @minLength 1 */
+  message: string;
+}
+
 export interface PaymentConfig {
   feature_flips?: FeatureFlipsConfig;
   settings?: PaymentSettings;

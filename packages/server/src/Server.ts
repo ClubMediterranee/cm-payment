@@ -8,6 +8,7 @@ import { Configuration, configuration, constant, logger } from '@tsed/di';
 import { application, type PlatformStaticsOptions } from '@tsed/platform-http';
 
 import { config } from './config/config.js';
+import './errors/CapsErrorFilter.js';
 import { checkMfeRoot, MFE_MOUNT_PATH } from './config/embed/mfeStatics.js';
 import { REST_MOUNT_PATH } from './config/http/paths.js';
 import { registerNotFound, toMountRoute } from './config/statics/notFoundRoutes.js';
