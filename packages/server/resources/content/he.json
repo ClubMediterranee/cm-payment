@@ -161,6 +161,12 @@
   "errors.codes.BOOKING_NOT_VALIDATED": "יש לאשר את ההזמנה לפני תשלום על שירותים באופציה.",
   "errors.codes.BIRTHDATE_CHANGED_AFTER_OPTION_CREATION": "תאריך הלידה של נוסע שונה מאז יצירת האופציה.",
   "errors.codes.FORBIDDEN": "אין לכם הרשאה לבצע תשלום זה.",
+  "errors.codes.CUSTOMER_NOT_AUTHORIZED": "אין לכם הרשאה לבצע תשלום זה.",
+  "errors.codes.INVALID_EMAIL": "כתובת האימייל אינה תקינה.",
+  "errors.codes.INVALID_PHONE": "מספר הטלפון אינו תקין.",
+  "errors.codes.PAYMENT_ALREADY_DONE": "כבר בוצע תשלום עבור הזמנה זו.",
+  "errors.codes.PAYMENT_ALREADY_IN_PROGRESS": "תשלום עבור הזמנה זו כבר מתבצע.",
+  "errors.codes.PAYMENT_ALREADY_SCHEDULED": "התשלום הסופי האוטומטי של הזמנה זו מתוכנן להיום, קישור התשלום אינו זמין.",
   "errors.codes.NOT_FOUND": "לא נמצאה ההזמנה או ההצעה.",
   "errors.codes.GONE": "התשלום הזה אינו זמין עוד."
 }

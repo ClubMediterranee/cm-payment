@@ -161,6 +161,12 @@
   "errors.codes.BOOKING_NOT_VALIDATED": "Rezervácia musí byť potvrdená pred zaplatením voliteľných služieb.",
   "errors.codes.BIRTHDATE_CHANGED_AFTER_OPTION_CREATION": "Dátum narodenia cestujúceho bol zmenený po vytvorení možnosti.",
   "errors.codes.FORBIDDEN": "Nemáte oprávnenie vykonať túto platbu.",
+  "errors.codes.CUSTOMER_NOT_AUTHORIZED": "Nemáte oprávnenie vykonať túto platbu.",
+  "errors.codes.INVALID_EMAIL": "Neplatná e-mailová adresa.",
+  "errors.codes.INVALID_PHONE": "Neplatné telefónne číslo.",
+  "errors.codes.PAYMENT_ALREADY_DONE": "Pre túto rezerváciu už bola vykonaná platba.",
+  "errors.codes.PAYMENT_ALREADY_IN_PROGRESS": "Platba za túto rezerváciu už prebieha.",
+  "errors.codes.PAYMENT_ALREADY_SCHEDULED": "Automatická záverečná platba za túto rezerváciu je naplánovaná na dnes, platobný odkaz nie je k dispozícii.",
   "errors.codes.NOT_FOUND": "Rezervácia alebo ponuka sa nenašla.",
   "errors.codes.GONE": "Táto platba už nie je dostupná."
 }

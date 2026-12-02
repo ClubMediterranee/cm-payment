@@ -161,6 +161,12 @@
   "errors.codes.BOOKING_NOT_VALIDATED": "De boeking moet bevestigd zijn voordat optionele diensten kunnen worden betaald.",
   "errors.codes.BIRTHDATE_CHANGED_AFTER_OPTION_CREATION": "De geboortedatum van een reiziger is gewijzigd sinds het aanmaken van de optie.",
   "errors.codes.FORBIDDEN": "U bent niet gemachtigd om deze betaling uit te voeren.",
+  "errors.codes.CUSTOMER_NOT_AUTHORIZED": "U bent niet gemachtigd om deze betaling uit te voeren.",
+  "errors.codes.INVALID_EMAIL": "Ongeldig e-mailadres.",
+  "errors.codes.INVALID_PHONE": "Ongeldig telefoonnummer.",
+  "errors.codes.PAYMENT_ALREADY_DONE": "Voor deze boeking is al een betaling verricht.",
+  "errors.codes.PAYMENT_ALREADY_IN_PROGRESS": "Voor deze boeking is al een betaling in behandeling.",
+  "errors.codes.PAYMENT_ALREADY_SCHEDULED": "De automatische eindbetaling voor deze boeking staat voor vandaag gepland, de betaallink is niet beschikbaar.",
   "errors.codes.NOT_FOUND": "De boeking of het voorstel is niet gevonden.",
   "errors.codes.GONE": "Deze betaling is niet meer beschikbaar."
 }

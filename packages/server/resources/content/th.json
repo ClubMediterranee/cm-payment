@@ -161,6 +161,12 @@
   "errors.codes.BOOKING_NOT_VALIDATED": "ต้องยืนยันการจองก่อนชำระค่าบริการที่อยู่ในสถานะออปชัน",
   "errors.codes.BIRTHDATE_CHANGED_AFTER_OPTION_CREATION": "วันเกิดของผู้เดินทางถูกแก้ไขตั้งแต่สร้างออปชัน",
   "errors.codes.FORBIDDEN": "คุณไม่ได้รับอนุญาตให้ชำระเงินรายการนี้",
+  "errors.codes.CUSTOMER_NOT_AUTHORIZED": "คุณไม่ได้รับอนุญาตให้ชำระเงินรายการนี้",
+  "errors.codes.INVALID_EMAIL": "ที่อยู่อีเมลไม่ถูกต้อง",
+  "errors.codes.INVALID_PHONE": "หมายเลขโทรศัพท์ไม่ถูกต้อง",
+  "errors.codes.PAYMENT_ALREADY_DONE": "การจองนี้ได้ชำระเงินแล้ว",
+  "errors.codes.PAYMENT_ALREADY_IN_PROGRESS": "การจองนี้อยู่ระหว่างการชำระเงิน",
+  "errors.codes.PAYMENT_ALREADY_SCHEDULED": "การชำระเงินส่วนที่เหลือโดยอัตโนมัติของการจองนี้มีกำหนดในวันนี้ จึงไม่สามารถใช้ลิงก์ชำระเงินได้",
   "errors.codes.NOT_FOUND": "ไม่พบการจองหรือข้อเสนอ",
   "errors.codes.GONE": "การชำระเงินนี้ไม่มีให้บริการอีกต่อไป"
 }

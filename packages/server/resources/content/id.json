@@ -161,6 +161,12 @@
   "errors.codes.BOOKING_NOT_VALIDATED": "Pemesanan harus divalidasi sebelum membayar layanan dalam opsi.",
   "errors.codes.BIRTHDATE_CHANGED_AFTER_OPTION_CREATION": "Tanggal lahir seorang pelancong telah diubah sejak opsi dibuat.",
   "errors.codes.FORBIDDEN": "Anda tidak diizinkan melakukan pembayaran ini.",
+  "errors.codes.CUSTOMER_NOT_AUTHORIZED": "Anda tidak diizinkan melakukan pembayaran ini.",
+  "errors.codes.INVALID_EMAIL": "Alamat email tidak valid.",
+  "errors.codes.INVALID_PHONE": "Nomor telepon tidak valid.",
+  "errors.codes.PAYMENT_ALREADY_DONE": "Pembayaran untuk pemesanan ini sudah dilakukan.",
+  "errors.codes.PAYMENT_ALREADY_IN_PROGRESS": "Pembayaran untuk pemesanan ini sedang berlangsung.",
+  "errors.codes.PAYMENT_ALREADY_SCHEDULED": "Pelunasan otomatis untuk pemesanan ini dijadwalkan hari ini, tautan pembayaran tidak tersedia.",
   "errors.codes.NOT_FOUND": "Pemesanan atau penawaran tidak ditemukan.",
   "errors.codes.GONE": "Pembayaran ini tidak tersedia lagi."
 }

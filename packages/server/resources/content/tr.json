@@ -161,6 +161,12 @@
   "errors.codes.BOOKING_NOT_VALIDATED": "Opsiyonlu hizmetleri ödemeden önce rezervasyonun onaylanması gerekir.",
   "errors.codes.BIRTHDATE_CHANGED_AFTER_OPTION_CREATION": "Opsiyon oluşturulduktan sonra bir yolcunun doğum tarihi değiştirildi.",
   "errors.codes.FORBIDDEN": "Bu ödemeyi yapma yetkiniz yok.",
+  "errors.codes.CUSTOMER_NOT_AUTHORIZED": "Bu ödemeyi yapma yetkiniz yok.",
+  "errors.codes.INVALID_EMAIL": "Geçersiz e-posta adresi.",
+  "errors.codes.INVALID_PHONE": "Geçersiz telefon numarası.",
+  "errors.codes.PAYMENT_ALREADY_DONE": "Bu rezervasyon için zaten bir ödeme yapıldı.",
+  "errors.codes.PAYMENT_ALREADY_IN_PROGRESS": "Bu rezervasyon için zaten bir ödeme işlemde.",
+  "errors.codes.PAYMENT_ALREADY_SCHEDULED": "Bu rezervasyonun otomatik son ödemesi bugün için planlandığından ödeme bağlantısı kullanılamıyor.",
   "errors.codes.NOT_FOUND": "Rezervasyon veya teklif bulunamadı.",
   "errors.codes.GONE": "Bu ödeme artık mevcut değil."
 }
