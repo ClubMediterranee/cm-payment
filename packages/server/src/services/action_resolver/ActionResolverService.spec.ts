@@ -1,7 +1,11 @@
 import { DITest } from '@tsed/di';
 
 import * as api from '../../infra/api/__generated__/index.js';
-import { Action, BookingStatus } from '../../infra/api/__generated__/index.js';
+import {
+  Action,
+  BookingStatus,
+  CustomerBookingPaymentStatusModel,
+} from '../../infra/api/__generated__/index.js';
 import { PaymentConfigService } from '../payment_config/PaymentConfigService.js';
 import { OidcIssuerTypes } from '../payment_config/types.js';
 import { PaymentSchedulesService } from '../payment_schedules/PaymentSchedulesService.js';
@@ -22,6 +26,11 @@ const buildPaymentConfig = (
   feature_flips: {},
   settings: { days_before_trip_to_allow_free_deposit: days },
 });
+
+const payable = {
+  allowed_to_pay: true,
+  payment_status: CustomerBookingPaymentStatusModel.UNPAID,
+};
 
 describe('ActionResolverService', () => {
   const baseParams = {
@@ -65,6 +74,7 @@ describe('ActionResolverService', () => {
 
   it('returns PAYMENT_OPTION when booking_status is OPTION', async () => {
     vi.mocked(api.getV3CustomersCustomerIdBookingsBookingId).mockResolvedValue({
+      ...payable,
       booking_status: BookingStatus.OPTION,
     } as any);
     const service = await DITest.invoke<ActionResolverService>(ActionResolverService, []);
@@ -82,6 +92,7 @@ describe('ActionResolverService', () => {
 
   it('returns PAYMENT_OPTION when booking_status is EXPIRED', async () => {
     vi.mocked(api.getV3CustomersCustomerIdBookingsBookingId).mockResolvedValue({
+      ...payable,
       booking_status: BookingStatus.EXPIRED,
     } as any);
     const service = await DITest.invoke<ActionResolverService>(ActionResolverService, []);
@@ -98,6 +109,7 @@ describe('ActionResolverService', () => {
 
   it('returns PAYMENT_SOLDE when no action provided on a VALIDATED booking', async () => {
     vi.mocked(api.getV3CustomersCustomerIdBookingsBookingId).mockResolvedValue({
+      ...payable,
       booking_status: BookingStatus.VALIDATED,
     } as any);
     const service = await DITest.invoke<ActionResolverService>(ActionResolverService, []);
@@ -114,6 +126,7 @@ describe('ActionResolverService', () => {
 
   it('returns the provided action when valid and not PAYMENT_PARTIAL', async () => {
     vi.mocked(api.getV3CustomersCustomerIdBookingsBookingId).mockResolvedValue({
+      ...payable,
       booking_status: BookingStatus.VALIDATED,
     } as any);
     const service = await DITest.invoke<ActionResolverService>(ActionResolverService, []);
@@ -138,6 +151,7 @@ describe('ActionResolverService', () => {
       String(arrival.getDate()).padStart(2, '0');
 
     vi.mocked(api.getV3CustomersCustomerIdBookingsBookingId).mockResolvedValue({
+      ...payable,
       booking_status: BookingStatus.VALIDATED,
       stays: [{ resort_arrival_date: arrivalApi }],
     } as any);
@@ -168,6 +182,7 @@ describe('ActionResolverService', () => {
       String(arrival.getDate()).padStart(2, '0');
 
     vi.mocked(api.getV3CustomersCustomerIdBookingsBookingId).mockResolvedValue({
+      ...payable,
       booking_status: BookingStatus.VALIDATED,
       stays: [{ resort_arrival_date: arrivalApi }],
     } as any);
@@ -198,6 +213,7 @@ describe('ActionResolverService', () => {
       String(deadline.getDate()).padStart(2, '0');
 
     vi.mocked(api.getV3CustomersCustomerIdBookingsBookingId).mockResolvedValue({
+      ...payable,
       booking_status: BookingStatus.VALIDATED,
       stays: [{ resort_arrival_date: '20991231' }],
     } as any);
@@ -238,6 +254,7 @@ describe('ActionResolverService', () => {
       String(deadline.getDate()).padStart(2, '0');
 
     vi.mocked(api.getV3CustomersCustomerIdBookingsBookingId).mockResolvedValue({
+      ...payable,
       booking_status: BookingStatus.VALIDATED,
       stays: [{ resort_arrival_date: '20991231' }],
     } as any);
@@ -266,6 +283,7 @@ describe('ActionResolverService', () => {
 
   it('returns PAYMENT_SOLDE when deadline cannot be parsed', async () => {
     vi.mocked(api.getV3CustomersCustomerIdBookingsBookingId).mockResolvedValue({
+      ...payable,
       booking_status: BookingStatus.VALIDATED,
       stays: [{ resort_arrival_date: 'not-a-date' }],
     } as any);
@@ -285,5 +303,64 @@ describe('ActionResolverService', () => {
     });
 
     expect(result).toBe(Action.PAYMENT_SOLDE);
+  });
+
+  describe('payment allowance', () => {
+    const resolve = async (booking: object, params: object = {}) => {
+      vi.mocked(api.getV3CustomersCustomerIdBookingsBookingId).mockResolvedValue({
+        booking_status: BookingStatus.VALIDATED,
+        ...booking,
+      } as any);
+      const service = await DITest.invoke<ActionResolverService>(ActionResolverService, []);
+      return service.resolveAction({
+        ...baseParams,
+        type: 'booking',
+        id: 'b-1',
+        customerId: 'c-1',
+        ...params,
+      });
+    };
+
+    it('rejects a booking that the agency collects', async () => {
+      await expect(resolve({ ...payable, allowed_to_pay: false })).rejects.toMatchObject({
+        status: 403,
+      });
+    });
+
+    it('rejects a booking that is already paid', async () => {
+      await expect(
+        resolve({ ...payable, payment_status: CustomerBookingPaymentStatusModel.PAID }),
+      ).rejects.toMatchObject({ status: 403 });
+    });
+
+    it('rejects an option booking that the agency collects', async () => {
+      await expect(
+        resolve({ ...payable, allowed_to_pay: false, booking_status: BookingStatus.OPTION }),
+      ).rejects.toMatchObject({ status: 403 });
+    });
+
+    it('lets the GO issuer pay a booking that the agency collects', async () => {
+      const result = await resolve(
+        { ...payable, allowed_to_pay: false },
+        { issuerType: OidcIssuerTypes.GO },
+      );
+
+      expect(result).toBe(Action.PAYMENT_SOLDE);
+    });
+
+    it('allows an upsell on a paid booking', async () => {
+      const result = await resolve(
+        { allowed_to_pay: true, payment_status: CustomerBookingPaymentStatusModel.PAID },
+        { action: Action.PAYMENT_CART },
+      );
+
+      expect(result).toBe(Action.PAYMENT_CART);
+    });
+
+    it('rejects an upsell when the agency collects', async () => {
+      await expect(
+        resolve({ ...payable, allowed_to_pay: false }, { action: Action.PAYMENT_CART }),
+      ).rejects.toMatchObject({ status: 403 });
+    });
   });
 });

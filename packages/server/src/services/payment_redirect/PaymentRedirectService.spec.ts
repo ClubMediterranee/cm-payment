@@ -2,9 +2,12 @@ import { DITest, logger } from '@tsed/di';
 
 import * as api from '../../infra/api/__generated__/index.js';
 import { PaymentConfigService } from '../payment_config/PaymentConfigService.js';
+import { OidcIssuerTypes } from '../payment_config/types.js';
 import { PaymentRedirectService } from './PaymentRedirectService.js';
 
-vi.mock('../../infra/api/__generated__/index.js', () => ({
+vi.mock('../../infra/api/__generated__/index.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  getV3CustomersCustomerIdBookingsBookingId: vi.fn(),
   getV0PaymentsPaymentIdStatus: vi.fn(),
   postV1PaymentsPaymentIdNotify: vi.fn(),
   patchV2BookingsBookingId: vi.fn(),
@@ -52,6 +55,13 @@ function mockStrategy(providerId: string, strategy: 'status' | 'notify') {
 }
 
 describe('PaymentRedirectService', () => {
+  beforeEach(() => {
+    vi.mocked(api.getV3CustomersCustomerIdBookingsBookingId).mockResolvedValue({
+      allowed_to_pay: true,
+      payment_status: 'UNPAID',
+    } as any);
+  });
+
   afterEach(() => {
     DITest.reset();
     vi.clearAllMocks();
@@ -381,7 +391,7 @@ describe('PaymentRedirectService', () => {
   });
 
   describe('manual provider confirmation', () => {
-    const context = { locale: 'fr-FR' };
+    const context = { locale: 'fr-FR', issuerType: OidcIssuerTypes.GM };
     const manualBody = {
       type: 'booking' as const,
       id: 'BOOK_OK',
@@ -472,7 +482,7 @@ describe('PaymentRedirectService', () => {
       callback_url: 'https://client.callback',
     };
 
-    const context = { locale: 'fr-FR' };
+    const context = { locale: 'fr-FR', issuerType: OidcIssuerTypes.GM };
 
     beforeEach(() => {
       vi.mocked(api.postV1Payments).mockResolvedValue({ id: 'PAY1' } as any);
@@ -481,6 +491,41 @@ describe('PaymentRedirectService', () => {
         method: 'GET',
       } as any);
       mockStrategy('EVOXPAY', 'status');
+    });
+
+    it('refuses to create the payment when the agency collects the booking', async () => {
+      const service = await invokeService();
+      vi.mocked(api.getV3CustomersCustomerIdBookingsBookingId).mockResolvedValue({
+        allowed_to_pay: false,
+        payment_status: 'UNPAID',
+      } as any);
+
+      await expect(
+        service.createPaymentRedirect({ ...baseBody, action: 'PAYMENT_SOLDE' as any }, context),
+      ).rejects.toMatchObject({ status: 403 });
+      expect(api.postV1Payments).not.toHaveBeenCalled();
+    });
+
+    it('creates the payment for the GO issuer even when the agency collects', async () => {
+      const service = await invokeService();
+      vi.mocked(api.getV3CustomersCustomerIdBookingsBookingId).mockResolvedValue({
+        allowed_to_pay: false,
+        payment_status: 'UNPAID',
+      } as any);
+
+      await service.createPaymentRedirect(baseBody, { ...context, issuerType: OidcIssuerTypes.GO });
+
+      expect(api.postV1Payments).toHaveBeenCalled();
+    });
+
+    it('does not check the booking allowance for a proposal', async () => {
+      const service = await invokeService();
+      vi.mocked(api.getV2ProposalsProposalId).mockResolvedValue({ households: [] } as any);
+      vi.mocked(api.postV3Bookings).mockResolvedValue({ booking_id: 'BOOK1' } as any);
+
+      await service.createPaymentRedirect({ ...baseBody, type: 'proposal' }, context);
+
+      expect(api.getV3CustomersCustomerIdBookingsBookingId).not.toHaveBeenCalled();
     });
 
     it('creates the payment and returns the provider redirect for a standard payment', async () => {

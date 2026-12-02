@@ -3,6 +3,7 @@ import { constant, Inject, logger, Service } from '@tsed/di';
 import {
   Action,
   getV0PaymentsPaymentIdStatus,
+  getV3CustomersCustomerIdBookingsBookingId,
   PatchBookingPaymentModel,
   patchV2BookingsBookingId,
   PaymentRedirectRequestModel,
@@ -13,7 +14,9 @@ import {
   postV1PaymentsPaymentIdNotify,
   ValidPatchBookingRequestBookingStatusModel,
 } from '../../infra/api/__generated__/index.js';
+import { ActionResolverService } from '../action_resolver/ActionResolverService.js';
 import { PaymentConfigService } from '../payment_config/PaymentConfigService.js';
+import { OidcIssuerTypes } from '../payment_config/types.js';
 import { TEMPLATE_IDS } from './constants.js';
 import { PaymentRedirectRequestBody, PaymentRedirectRequestResult } from './models.js';
 import { buildConfirmationUrl } from './utils/buildConfirmationUrl.js';
@@ -44,10 +47,18 @@ export class PaymentRedirectService {
   @Inject()
   protected paymentConfigService!: PaymentConfigService;
 
+  @Inject()
+  protected actionResolverService!: ActionResolverService;
+
   async createPaymentRedirect(
     body: PaymentRedirectRequestBody,
-    { locale }: { locale: string },
+    { locale, issuerType }: { locale: string; issuerType: OidcIssuerTypes },
   ): Promise<PaymentRedirectRequestResult> {
+    if (body.type === 'booking') {
+      const booking = await getV3CustomersCustomerIdBookingsBookingId(body.customer_id!, body.id);
+      this.actionResolverService.assertPaymentAllowed(booking, body.action, issuerType);
+    }
+
     const { bookingId, customerId } = await resolveBooking({
       type: body.type,
       id: body.id,

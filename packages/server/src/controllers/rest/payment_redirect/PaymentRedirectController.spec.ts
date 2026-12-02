@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { OidcIssuerTypes } from '../../../services/payment_config/types.js';
 import { PaymentRedirectController } from './PaymentRedirectController.js';
 
 describe('PaymentRedirectController', () => {
@@ -58,10 +59,11 @@ describe('PaymentRedirectController', () => {
         callback_url: 'https://client.callback',
       } as any;
 
-      const result = await controller.create(body, 'fr-FR');
+      const result = await controller.create(body, 'fr-FR', OidcIssuerTypes.GO);
 
       expect(mockPaymentService.createPaymentRedirect).toHaveBeenCalledWith(body, {
         locale: 'fr-FR',
+        issuerType: OidcIssuerTypes.GO,
       });
       expect(result).toEqual(serviceResult);
     });
