@@ -155,8 +155,12 @@ stress-test:
     - pnpm install --frozen-lockfile --filter @clubmed/stress-tests
     # shellcheck disable=SC2086
     - pnpm stress:payment-config $STRESS_ARGS
+  after_script:
+    - echo "Stress test report (once the artifacts are uploaded) $CI_JOB_URL/artifacts/file/packages/stress-tests/reports/payment-config.html"
   artifacts:
     when: always
+    # Shown on merge request pipelines only; stress pipelines are branch pipelines, see the URL printed above.
+    expose_as: "Stress test report"
     paths:
       - packages/stress-tests/reports/
     expire_in: 30 days

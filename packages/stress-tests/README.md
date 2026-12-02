@@ -63,7 +63,8 @@ variable works too.
 | `STRESS_ARGS`       | empty     | Extra Artillery flags, e.g. `--overrides {"config":{"phases":[{"duration":20,"arrivalRate":2}]}}` (no spaces in the JSON) |
 
 - The job fails when the preflight or a threshold fails.
-- The report `reports/payment-config.json` is a job artifact (kept 30 days), even when the job fails.
+- The reports (see [Results](#results)) are job artifacts (kept 30 days), even when the job fails. The end of the job log
+  prints the URL of the HTML report.
 - One run at a time per target (`resource_group: stress-<STRESS_ENV>`): a second pipeline waits for the first.
 - `ARTILLERY_WORKERS` comes from `patches/artillery@2.0.34.patch` (pnpm `patchedDependencies`): Artillery 2.0.34 has
   no setting for it. Keep the patch when upgrading Artillery, or drop it if a release adds one.
@@ -73,8 +74,17 @@ variable works too.
 ## Results
 
 The console prints a summary every 10 s and at the end, followed by the `ensure` checks: the command exits `1` when a
-threshold fails (p95 < 300 ms, p99 < 800 ms, failed users < 1 %). The full metrics are written to
-`reports/payment-config.json` (gitignored). Artillery 2 dropped the `artillery report` HTML command.
+threshold fails (p95 < 300 ms, p99 < 800 ms, failed users < 1 %). Each run then writes into `reports/` (gitignored),
+whether it passes or fails:
+
+| File                          | Content                                                                                                               |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `payment-config.html`         | Self-contained page: verdict, checks, requests, errors, CloudFront sources, latencies and charts per 10 s (no script) |
+| `payment-config.summary.json` | Same summary as JSON (`schemaVersion: 1`), to compare runs or feed another tool                                       |
+| `payment-config.json`         | Artillery's raw metrics (`--output`)                                                                                  |
+
+The checks of the report are the `ok:` / `fail:` lines printed by Artillery, so they match the exit code. Artillery 2
+dropped its own HTML report (`artillery report`) in favour of Artillery Cloud.
 
 ## CloudFront
 
@@ -92,6 +102,8 @@ CI, the corporate proxy.
 | `processors/cloudfront.cjs`       | `cloudfront.*` counters from the `x-cache` response header      |
 | `data/payment-config-headers.csv` | `accept-language` × `x-issuer-type` combinations, one empty row |
 | `scenarios/payment-config.yml`    | Phases, checks (`expect`) and thresholds (`ensure`)             |
+| `scripts/run.mjs`                 | Preflight, Artillery run, then the report                       |
+| `scripts/report.mjs`              | Summary JSON and HTML report (spec: `report.spec.mjs`)          |
 
 ## Baseline
 
