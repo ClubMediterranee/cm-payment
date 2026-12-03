@@ -1,0 +1,95 @@
+## Context
+
+`packages/app` is a Vite + React 19 app (wouter routing, `react-oidc-context` over `oidc-client-ts`, TanStack Query)
+that renders `CapsPaymentForm` from `packages/sdk`. Its routes:
+
+- `/:issuer/:type/:id` (`type` = `booking` | `proposal`) — the payment page; query parameters `locale`, `action`,
+  `customer_id`, `callback_url` (required), `callback_url_seller`, `sales_network_id`, `salesman_id`,
+  `opportunity_id`, `seller_email`, `back_url`, `reference`, `uuid`.
+- `/:issuer/signin_redirect` — OIDC callback (authorization code + PKCE).
+- `/:issuer/confirmation` — payment result (`payment_status`, `booking_id`, `payment_amount`, `payment_currency`).
+- anything else — not found.
+
+Authentication is required for a booking (any issuer) and for the seller issuers (GO, PARTNERS) whatever the type; a GM
+proposal is anonymous. The IdP of PARTNERS is the GO one. The app calls, on its own origin:
+`/rest/payment_config` (theme), `/rest/payment_content` (CMS wording), `/api/v3/customers/{customer}/bookings/{id}` or
+`/api/v2/proposals/{id}` (stay) and `/api/v2/products/{product}`; the SDK adds `/rest/action_resolver`,
+`/rest/payment_providers`, `/rest/payment_schedules`, `/rest/payment_providers/{id}/simulation`,
+`/rest/payment_redirect` and a few `/api/v*` calls. Every call carries `x-api-key`, `x-issuer-type` and the bearer
+token.
+
+## Goals / Non-Goals
+
+**Goals:**
+
+- One E2E scenario per web app journey, headless, offline and deterministic, runnable with `pnpm test:e2e` and in CI.
+- Mocks typed with the generated API types, so an API contract change breaks the build of the tests.
+- No real credential, IdP, PSP, staging or production host involved — ever.
+
+**Non-Goals:**
+
+- Testing the CAPS server (it has its own Vitest suite) or the PSP hosted pages and widgets (hosted fields, PayPal
+  button): their iframes and scripts are third-party and are aborted.
+- Visual regression (Chromatic covers the SDK components).
+- Cross-browser matrix: Chromium only for now; adding Firefox/WebKit is a one-line project change.
+
+## Decisions
+
+- **Playwright over Cypress**: no Cypress in the repo, Playwright is already a dependency (Vitest browser mode), its
+  `page.route` mocks cross-origin requests (IdP) and navigations, and it runs several tabs/contexts in parallel.
+  `@playwright/test` is pinned to the `playwright` version already in the lockfile so both share the browser download.
+- **Dev server, `APP_ENV_LEVEL=e2e`**: the app is driven by `APP_ENV_LEVEL`, so a new `config/.env.e2e` holds fake
+  values (IdPs `https://gm-idp.e2e.test` and `https://go-idp.e2e.test`, client ids `e2e-*`, API keys `e2e.*`,
+  `REST_TARGET` pointing to a closed port). `NODE_ENV=test` drops the self-signed HTTPS plugin; `http://localhost` is a
+  secure context, so PKCE (`crypto.subtle`) works. Running the dev server rather than a build keeps the loop fast and
+  needs no build step in CI.
+- **Mock at the browser network layer** (`page.route`/`context.route`), not with MSW in the app: the app code is
+  untouched and the mocks also cover the IdP redirects. Three layers, installed by an auto fixture:
+  1. a deny-all route aborting any request that is neither `localhost` nor `*.e2e.test` (Google Fonts, CDN images,
+     PSP scripts…);
+  2. a fake OpenID provider: discovery, `/authorize` answered by a `302` back to `redirect_uri` with a code (or an
+     `error`), `/token` returning an unsigned id_token (`oidc-client-ts` decodes it but never checks a signature),
+     `/userinfo`;
+  3. an `ApiMock` dispatching `/rest/*` and `/api/*` to ordered routes (override first), recording every call (method,
+     URL, headers, body) for assertions. A call nothing matches gets a `501` and fails the test.
+- **The PSP redirect is asserted, never followed**: `/rest/payment_redirect` returns a redirect to
+  `https://psp.e2e.test/...`; the test waits for the navigation request to that host and checks its method/URL/body, and
+  the deny-all route aborts it.
+- **Fixtures** live in `e2e/data/` as builders typed with `packages/sdk/src/__generated__/index.schemas.ts` and
+  `packages/app/src/__generated__` (deep-partial for the huge Club Med models), mirroring the Storybook mocks of
+  `packages/sdk/src/__fixtures__/capsFormScenarios.tsx`.
+- **Files are `*.e2e.ts`** so Vitest's default `*.spec|test.*` globs never pick them up; they are type-checked by a
+  dedicated `tsconfig.e2e.json` referenced from the root `tsconfig.json` (`pnpm check`).
+- **CI**: job `e2e` in stage `test`, image `mcr.microsoft.com/playwright:v<same version>-noble`, `CI=true` (retries 1,
+  `forbidOnly`), artifacts `packages/app/e2e-results/` (HTML report, JUnit, traces/videos of failures), JUnit published
+  as a test report.
+
+## Risks / Trade-offs
+
+- [Dev server start time on CI] → 120 s `webServer` timeout; the server is shared by every worker.
+- [Mocks drifting from the real API] → typed fixtures on the generated types; `pnpm generate:types` updates both.
+- [Selectors coupled to wording] → tests query by role and by the default content of the SDK/app, which the mocked
+  `/rest/payment_content` leaves untouched unless a test overrides it.
+
+## Findings (spike)
+
+Behaviours found while writing the suite. They are not fixed by this change (tests only); the scenarios assert the
+current behaviour, or are expected failures, and point here.
+
+- **"Try again" does not refetch** (SDK `FlowErrorFallback`): after a failing `payment_providers`, the button resets
+  the error boundary but no request is sent and the error stays. Scenario marked `test.fail`.
+- **Stay errors bypass the "stay unavailable" wording**: `useStay` uses `useSuspenseQuery`, so a 404/500 on the booking
+  or proposal throws to the app error boundary (`<h1>` with the server message, or "Something went wrong"); the
+  `status === 'error'` branch of `PaymentPage` is unreachable.
+- **Sign-in callback renders the stay header**: on `/gm/signin_redirect` the header already queries the booking with
+  the stored URL parameters (`customer_id` from the URL, or none for GM → "customerId is required for booking type"),
+  before the reload on the booking page. Timing dependent, not asserted.
+- **Back link after login**: without `back_url`, the header back link falls back to `document.referrer`, which is the
+  IdP callback URL after a login.
+- **Unknown route on a fresh session** stays on the loader: the not-found page needs payment parameters already stored.
+- **Partial CMS `app` wording is dropped as a whole**: one missing key makes the app use its default (English) wording
+  for every key.
+- **Partial amount field**: its visible label is not associated with the input (accessible name "amount").
+- **IdP errors** (denied authorization, token failure) leave the user on the callback loader with no message.
+- **Provider visibility per issuer** is a server rule (`PaymentProvidersService` + `x-issuer-type`); the SDK does not
+  filter. The mock emulates the rule, the scenarios check the header and the rendering.
