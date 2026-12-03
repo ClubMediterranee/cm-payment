@@ -33,7 +33,7 @@ metadata:
       'API CAPS (/rest)',
       'API Club Med (/api)',
       'CMS Directus (caps_content)',
-      'OIDC GM et GO',
+      'OIDC GM, OIDC GO (GO et PARTNERS)',
       'PSP',
     ]
 views:
@@ -292,7 +292,7 @@ rules:
     text: "L'adresse de la page doit porter `callback_url` et une locale valide ; sinon la page « invalid parameters » (`/400`) s'affiche, sans connexion ni appel de paiement."
     source: 'e2e/specs/navigation.e2e.ts › Routing'
   - id: RG-002
-    text: "Une réservation GM demande la connexion du client (OIDC GM) ; GO et PARTNERS demandent la connexion du vendeur sur l'IdP GO ; une proposition GM se paie sans connexion. Le client d'une réservation GM est celui du jeton, jamais le `customer_id` de l'URL."
+    text: "Une réservation GM demande la connexion du client (OIDC GM) ; GO et PARTNERS demandent la connexion du vendeur sur OIDC GO (GO et PARTNERS) ; une proposition GM se paie sans connexion. Le client d'une réservation GM est celui du jeton, jamais le `customer_id` de l'URL."
     source: 'e2e/specs/auth.e2e.ts › Login'
   - id: RG-003
     text: "Les échéanciers viennent de `/rest/payment_schedules` ; un seul échéancier est présélectionné, l'acompte affiche le solde et sa date, et le montant de l'échéancier choisi est payé."

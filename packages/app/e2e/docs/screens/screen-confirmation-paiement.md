@@ -8,7 +8,7 @@ lang: fr
 description: |
   La page `/<émetteur>/confirmation?payment_status=…&booking_id=…&payment_amount=…&payment_currency=…&locale=…`,
   ouverte au retour du paiement. Son titre nomme l'émetteur (« Payment confirmation - GM ») ; elle rappelle le dossier
-  et le montant, puis le résultat. Un GM la voit sans se connecter ; GO et PARTNERS se connectent en vendeur (IdP GO).
+  et le montant, puis le résultat. Un GM la voit sans se connecter ; GO et PARTNERS se connectent en vendeur (OIDC GO).
   Les vues sont dessinées à partir des captures des tests E2E (données de test, libellés par défaut en anglais).
 tags: [caps, paiement, e2e]
 related:
@@ -69,7 +69,7 @@ rules:
     source: 'e2e/specs/navigation.e2e.ts › Confirmation › formats the amount in the currency and locale of the payment'
     zones: [amount]
   - id: RG-003
-    text: "Un GM voit la confirmation sans se connecter ; un vendeur GO ou PARTNERS doit se connecter sur l'IdP GO."
+    text: 'Un GM voit la confirmation sans se connecter ; un vendeur GO ou PARTNERS doit se connecter sur OIDC GO.'
     source: 'e2e/specs/navigation.e2e.ts › Confirmation'
   - id: RG-004
     text: 'Les libellés viennent du CMS (« Confirmation de paiement - GM », « Votre paiement a été validé » en français) quand il les fournit.'
