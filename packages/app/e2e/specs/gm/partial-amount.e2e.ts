@@ -4,6 +4,7 @@ import { BOOKING_ID, GM_PROVIDERS, providersByIssuer, route } from '../../data/a
 import { expect, test } from '../../fixtures';
 import { reply } from '../../mocks/api';
 import { acceptTerms, openPayment, submitButton } from '../../support/app';
+import { captureForDocs, DOCS_TAG } from '../../support/docs';
 
 test.describe('PAYMENT_PARTIAL: free amount', () => {
   test.beforeEach(({ api }) => {
@@ -18,22 +19,31 @@ test.describe('PAYMENT_PARTIAL: free amount', () => {
   // The visible label "Amount desired by the client" is not associated with the input: its accessible name is "amount".
   const amountField = (page: Page) => page.getByRole('spinbutton', { name: 'amount' });
 
-  test('pays the amount typed by the customer', async ({ page, api, pspNavigations }) => {
-    await openPayment(page, { params: { action: 'PAYMENT_PARTIAL' } });
+  test(
+    'pays the amount typed by the customer',
+    { tag: DOCS_TAG },
+    async ({ page, api, pspNavigations }) => {
+      await openPayment(page, { params: { action: 'PAYMENT_PARTIAL' } });
 
-    expect(
-      api.callsTo(`/rest/payment_schedules/booking/${BOOKING_ID}/overpayment_allowance`),
-    ).toHaveLength(1);
-    await amountField(page).fill('700');
-    await acceptTerms(page);
-    await submitButton(page).click();
+      expect(
+        api.callsTo(`/rest/payment_schedules/booking/${BOOKING_ID}/overpayment_allowance`),
+      ).toHaveLength(1);
+      await amountField(page).fill('700');
+      await acceptTerms(page);
+      await captureForDocs(page, {
+        screen: 'screen-page-paiement',
+        view: 'montant-libre',
+        zones: { amount: amountField(page) },
+      });
+      await submitButton(page).click();
 
-    await expect.poll(() => pspNavigations.length).toBe(1);
-    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
-      amount: '700',
-      action: 'PAYMENT_PARTIAL',
-    });
-  });
+      await expect.poll(() => pspNavigations.length).toBe(1);
+      expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
+        amount: '700',
+        action: 'PAYMENT_PARTIAL',
+      });
+    },
+  );
 
   test('rejects an amount of 0', async ({ page, api }) => {
     await openPayment(page, { params: { action: 'PAYMENT_PARTIAL' } });
@@ -58,28 +68,33 @@ test.describe('PAYMENT_PARTIAL: free amount', () => {
     expect(api.callsTo('/rest/payment_redirect', 'POST')).toEqual([]);
   });
 
-  test('asks for a confirmation before paying above the due amount', async ({
-    page,
-    api,
-    pspNavigations,
-  }) => {
-    await openPayment(page, { params: { action: 'PAYMENT_PARTIAL' } });
+  test(
+    'asks for a confirmation before paying above the due amount',
+    { tag: DOCS_TAG },
+    async ({ page, api, pspNavigations }) => {
+      await openPayment(page, { params: { action: 'PAYMENT_PARTIAL' } });
 
-    await amountField(page).fill('1700');
-    await acceptTerms(page);
-    await submitButton(page).click();
+      await amountField(page).fill('1700');
+      await acceptTerms(page);
+      await submitButton(page).click();
 
-    const dialog = page.getByRole('dialog');
-    await expect(dialog.getByText('Payment above the due amount')).toBeVisible();
-    expect(api.callsTo('/rest/payment_redirect', 'POST')).toEqual([]);
+      const dialog = page.getByRole('dialog');
+      await expect(dialog.getByText('Payment above the due amount')).toBeVisible();
+      await captureForDocs(page, {
+        screen: 'screen-page-paiement',
+        view: 'surpaiement',
+        zones: { overpayment: dialog },
+      });
+      expect(api.callsTo('/rest/payment_redirect', 'POST')).toEqual([]);
 
-    await dialog.getByRole('button', { name: 'Confirm' }).click();
+      await dialog.getByRole('button', { name: 'Confirm' }).click();
 
-    await expect.poll(() => pspNavigations.length).toBe(1);
-    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
-      amount: '1700',
-    });
-  });
+      await expect.poll(() => pspNavigations.length).toBe(1);
+      expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
+        amount: '1700',
+      });
+    },
+  );
 
   test('cancelling the overpayment confirmation keeps the customer on the form', async ({
     page,

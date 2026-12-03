@@ -3,6 +3,7 @@ import { expect, test } from '../fixtures';
 import { frenchAppContent } from '../data/content';
 import { reply } from '../mocks/api';
 import { openPayment, paymentUrl } from '../support/app';
+import { captureForDocs, DOCS_TAG } from '../support/docs';
 
 test.describe('Routing', () => {
   test('an unknown page shows "not found"', async ({ page }) => {
@@ -102,7 +103,7 @@ test.describe('Confirmation', () => {
       payment_currency: 'EUR',
     })}`;
 
-  test('a validated payment', async ({ page, idp }) => {
+  test('a validated payment', { tag: DOCS_TAG }, async ({ page, idp }) => {
     await page.goto(confirmationUrl('gm', 'OK'));
 
     await expect(page.getByRole('heading', { name: 'Payment confirmation - GM' })).toBeVisible();
@@ -112,12 +113,27 @@ test.describe('Confirmation', () => {
       page.getByRole('heading', { name: 'Your payment has been validated' }),
     ).toBeVisible();
     expect(idp.authorizeRequests).toHaveLength(0);
+    await captureForDocs(page, {
+      screen: 'screen-confirmation-paiement',
+      view: 'validee',
+      zones: {
+        title: page.getByRole('heading', { name: 'Payment confirmation - GM' }),
+        status: page.getByRole('heading', { name: 'Your payment has been validated' }),
+        booking: page.getByText(BOOKING_ID),
+        amount: page.getByText('2 000,00 €'),
+      },
+    });
   });
 
-  test('a failed payment', async ({ page }) => {
+  test('a failed payment', { tag: DOCS_TAG }, async ({ page }) => {
     await page.goto(confirmationUrl('gm', 'KO'));
 
     await expect(page.getByRole('heading', { name: 'Your payment has failed' })).toBeVisible();
+    await captureForDocs(page, {
+      screen: 'screen-confirmation-paiement',
+      view: 'echouee',
+      zones: { status: page.getByRole('heading', { name: 'Your payment has failed' }) },
+    });
   });
 
   test('any status other than OK is shown as failed', async ({ page }) => {

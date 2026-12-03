@@ -11,7 +11,9 @@
     "generate:types": "orval",
     "preview": "vite preview",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:docs": "rm -rf e2e-docs && E2E_DOCS=1 playwright test --grep @docs",
+    "docs:kb-screens": "node e2e/docs/build-kb-screens.ts"
   },
   "dependencies": {
     "@clubmed/caps": "workspace:*",

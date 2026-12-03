@@ -1,6 +1,7 @@
 import { BOOKING_ID, cardProvider, GM_PROVIDERS, providersByIssuer, route } from '../../data/api';
 import { expect, test } from '../../fixtures';
 import { acceptTerms, chooseSchedule, openPayment, submitButton } from '../../support/app';
+import { blockOf, captureForDocs, DOCS_TAG } from '../../support/docs';
 
 /** A credit card provider asking for the billing address (`billing_address_form`), the JSON schema of its country. */
 test.describe('Billing address', () => {
@@ -14,40 +15,52 @@ test.describe('Billing address', () => {
     );
   });
 
-  test('fills the address with the main traveler and sends it to the payment', async ({
-    page,
-    api,
-    pspNavigations,
-  }) => {
-    await openPayment(page);
-    await chooseSchedule(page, 'Pay in full today');
-    await page.getByText('Pay by card').click();
+  test(
+    'fills the address with the main traveler and sends it to the payment',
+    { tag: DOCS_TAG },
+    async ({ page, api, pspNavigations }) => {
+      await openPayment(page);
+      await chooseSchedule(page, 'Pay in full today');
+      await page.getByText('Pay by card').click();
 
-    await expect(page.getByRole('heading', { name: 'Billing address' })).toBeVisible();
-    expect(api.callsTo('/api/v3/schemas/billing/FR').length).toBeGreaterThan(0);
-    expect(api.callsTo('/api/v2/customers/123456789/profile').length).toBeGreaterThan(0);
+      await expect(page.getByRole('heading', { name: 'Billing address' })).toBeVisible();
+      expect(api.callsTo('/api/v3/schemas/billing/FR').length).toBeGreaterThan(0);
+      expect(api.callsTo('/api/v2/customers/123456789/profile').length).toBeGreaterThan(0);
 
-    await page.getByText('Same as main traveler').click();
-    await expect(page.getByRole('textbox', { name: 'First Name' })).toHaveValue('Jeanne');
-    await expect(page.getByRole('textbox', { name: 'Street' })).toHaveValue('1 rue de la Paix');
+      await page.getByText('Same as main traveler').click();
+      await expect(page.getByRole('textbox', { name: 'First Name' })).toHaveValue('Jeanne');
+      await expect(page.getByRole('textbox', { name: 'Street' })).toHaveValue('1 rue de la Paix');
+      await captureForDocs(page, {
+        screen: 'screen-page-paiement',
+        view: 'adresse-facturation',
+        zones: {
+          'billing-address': blockOf(
+            page,
+            page.getByRole('heading', { name: 'Billing address' }),
+            page.getByRole('textbox', { name: 'Street' }),
+          ),
+          'same-as-traveler': page.getByText('Same as main traveler'),
+        },
+      });
 
-    await acceptTerms(page);
-    await submitButton(page).click();
+      await acceptTerms(page);
+      await submitButton(page).click();
 
-    await expect.poll(() => pspNavigations.length).toBe(1);
-    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
-      id: BOOKING_ID,
-      provider_id: 'CARD',
-      billing_details: {
-        first_name: 'Jeanne',
-        last_name: 'Martin',
-        address1: '1 rue de la Paix',
-        locality: 'Paris',
-        postal_code: '75002',
-        country_code: 'FR',
-      },
-    });
-  });
+      await expect.poll(() => pspNavigations.length).toBe(1);
+      expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
+        id: BOOKING_ID,
+        provider_id: 'CARD',
+        billing_details: {
+          first_name: 'Jeanne',
+          last_name: 'Martin',
+          address1: '1 rue de la Paix',
+          locality: 'Paris',
+          postal_code: '75002',
+          country_code: 'FR',
+        },
+      });
+    },
+  );
 
   test('the required fields must be filled before paying', async ({ page, api }) => {
     await openPayment(page);

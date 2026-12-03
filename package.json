@@ -22,6 +22,7 @@
     "test:agent": "vitest run --reporter=agent",
     "test:watch": "vitest watch",
     "test:e2e": "pnpm --filter @clubmed/app run test:e2e",
+    "test:e2e:docs": "pnpm --filter @clubmed/app run test:e2e:docs",
     "dev:storybook": "storybook dev -p 6006",
     "dev:sdk": "pnpm --filter @clubmed/caps run dev",
     "dev:app": "pnpm --filter @clubmed/app run dev",

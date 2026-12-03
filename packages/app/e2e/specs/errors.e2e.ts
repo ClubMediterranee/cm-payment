@@ -10,6 +10,7 @@ import {
   paymentUrl,
   submitButton,
 } from '../support/app';
+import { captureForDocs, DOCS_TAG } from '../support/docs';
 
 const capsError = (status: number, code: string, message: string) => ({
   status,
@@ -62,11 +63,19 @@ test.describe('Payment API errors', () => {
     await expect(paymentForm(page)).toBeVisible({ timeout: 15_000 });
   });
 
-  test('schedules 404: shows the server message', async ({ page, api }) => {
+  test('schedules 404: shows the server message', { tag: DOCS_TAG }, async ({ page, api }) => {
     api.use(route.schedules(capsError(404, 'BOOKING_NOT_PAYABLE', 'This booking cannot be paid')));
     await page.goto(paymentUrl());
 
     await expect(formError(page)).toContainText('This booking cannot be paid', { timeout: 20_000 });
+    await captureForDocs(page, {
+      screen: 'screen-page-paiement',
+      view: 'erreur-formulaire',
+      zones: {
+        'form-error': formError(page),
+        'try-again': page.getByRole('button', { name: 'Try again' }),
+      },
+    });
   });
 
   test('action resolver timeout: shows the default message', async ({ page, api }) => {
@@ -83,19 +92,24 @@ test.describe('Payment API errors', () => {
     await expect(formError(page)).toContainText('Your session has expired', { timeout: 20_000 });
   });
 
-  test('payment redirect 422: shows the server message and stays on the page', async ({
-    page,
-    api,
-    pspNavigations,
-  }) => {
-    api.use(route.redirect(capsError(422, 'ALREADY_PAID', 'This booking is already paid')));
-    await openPayment(page);
-    await pay(page);
+  test(
+    'payment redirect 422: shows the server message and stays on the page',
+    { tag: DOCS_TAG },
+    async ({ page, api, pspNavigations }) => {
+      api.use(route.redirect(capsError(422, 'ALREADY_PAID', 'This booking is already paid')));
+      await openPayment(page);
+      await pay(page);
 
-    await expect(page.getByText('This booking is already paid')).toBeVisible();
-    expect(pspNavigations).toEqual([]);
-    await expect(submitButton(page)).toBeEnabled();
-  });
+      await expect(page.getByText('This booking is already paid')).toBeVisible();
+      await captureForDocs(page, {
+        screen: 'screen-page-paiement',
+        view: 'erreur-paiement',
+        zones: { 'payment-error': page.getByText('This booking is already paid') },
+      });
+      expect(pspNavigations).toEqual([]);
+      await expect(submitButton(page)).toBeEnabled();
+    },
+  );
 
   test('payment redirect 500 without a body: shows the default message', async ({
     page,
@@ -127,17 +141,23 @@ test.describe('Payment API errors', () => {
 test.describe('Stay errors', () => {
   // The stay query throws to the app error boundary, which shows the server message: the "stay unavailable" wording of
   // the payment page is never reached (see the change design.md).
-  test('unknown booking (404): shows the server message instead of the form', async ({
-    page,
-    api,
-  }) => {
-    api.use(route.booking(capsError(404, 'NOT_FOUND', 'Booking not found')));
-    await page.goto(paymentUrl({ id: '999' }));
+  test(
+    'unknown booking (404): shows the server message instead of the form',
+    { tag: DOCS_TAG },
+    async ({ page, api }) => {
+      api.use(route.booking(capsError(404, 'NOT_FOUND', 'Booking not found')));
+      await page.goto(paymentUrl({ id: '999' }));
 
-    await expect(page.getByRole('heading', { name: 'Booking not found' })).toBeVisible();
-    await expect(paymentForm(page)).toHaveCount(0);
-    expect(api.callsTo(/^\/rest\/action_resolver/)).toEqual([]);
-  });
+      await expect(page.getByRole('heading', { name: 'Booking not found' })).toBeVisible();
+      await captureForDocs(page, {
+        screen: 'screen-page-paiement',
+        view: 'sejour-introuvable',
+        zones: { 'stay-error': page.getByRole('heading', { name: 'Booking not found' }) },
+      });
+      await expect(paymentForm(page)).toHaveCount(0);
+      expect(api.callsTo(/^\/rest\/action_resolver/)).toEqual([]);
+    },
+  );
 
   test('unknown proposal (404): shows the server message instead of the form', async ({
     page,

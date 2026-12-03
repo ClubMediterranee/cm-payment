@@ -34,3 +34,4 @@ version.json
 packages/stress-tests/reports
 # playwright e2e reports and traces
 packages/app/e2e-results
+packages/app/e2e-docs

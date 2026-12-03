@@ -2,6 +2,7 @@ import { providersByIssuer, redirectProvider, route } from '../../data/api';
 import { expect, test } from '../../fixtures';
 import { reply } from '../../mocks/api';
 import { acceptTerms, chooseSchedule, openPayment } from '../../support/app';
+import { captureForDocs, DOCS_TAG } from '../../support/docs';
 
 /**
  * WeChat Pay (`M99BILLW`, `display_type: custom`): the payment returns a QR code to scan, then the app polls the
@@ -47,31 +48,36 @@ test.describe('WeChat Pay', () => {
     );
   });
 
-  test('shows the QR code, waits for the payment and goes to the callback', async ({
-    page,
-    api,
-    pspNavigations,
-  }) => {
-    let polls = 0;
-    api.use(route.paymentStatus(() => (++polls < 2 ? status('PENDING') : status('OK'))));
-    await openPayment(page);
-    await chooseSchedule(page, 'Pay in full today');
-    await acceptTerms(page);
+  test(
+    'shows the QR code, waits for the payment and goes to the callback',
+    { tag: DOCS_TAG },
+    async ({ page, api, pspNavigations }) => {
+      let polls = 0;
+      api.use(route.paymentStatus(() => (++polls < 2 ? status('PENDING') : status('OK'))));
+      await openPayment(page);
+      await chooseSchedule(page, 'Pay in full today');
+      await acceptTerms(page);
 
-    await expect(
-      page.getByText('please scan the QR code with the WeChat Pay scanner'),
-    ).toBeVisible();
-    await page.getByRole('button', { name: 'Continue' }).click();
+      await expect(
+        page.getByText('please scan the QR code with the WeChat Pay scanner'),
+      ).toBeVisible();
+      await page.getByRole('button', { name: 'Continue' }).click();
 
-    await expect(page.getByRole('img', { name: 'WeChat Pay QR code' })).toBeVisible();
-    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
-      provider_id: 'M99BILLW',
-    });
+      await expect(page.getByRole('img', { name: 'WeChat Pay QR code' })).toBeVisible();
+      await captureForDocs(page, {
+        screen: 'screen-page-paiement',
+        view: 'qr-wechat',
+        zones: { qr: page.getByRole('img', { name: 'WeChat Pay QR code' }) },
+      });
+      expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
+        provider_id: 'M99BILLW',
+      });
 
-    await expect.poll(() => pspNavigations.length, { timeout: 15_000 }).toBe(1);
-    expect(pspNavigations[0].url.toString()).toBe(CALLBACK);
-    expect(polls).toBeGreaterThanOrEqual(2);
-  });
+      await expect.poll(() => pspNavigations.length, { timeout: 15_000 }).toBe(1);
+      expect(pspNavigations[0].url.toString()).toBe(CALLBACK);
+      expect(polls).toBeGreaterThanOrEqual(2);
+    },
+  );
 
   test('stays on the QR code while the payment is pending', async ({
     page,
