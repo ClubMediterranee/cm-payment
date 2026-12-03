@@ -1,6 +1,6 @@
 {
   "name": "@clubmed/root",
-  "version": "1.0.1",
+  "version": "1.1.0-beta.12",
   "description": "",
   "keywords": [],
   "license": "ISC",
@@ -27,6 +27,7 @@
     "dev:mfe": "pnpm --filter @clubmed/caps-mfe run dev",
     "dev:embed-playground": "pnpm --filter @clubmed/caps-embed-playground run dev",
     "dev:public": "tsx packages/app/scripts/dev-public-url.ts",
+    "stress:payment-config": "pnpm --filter @clubmed/stress-tests run payment-config",
     "generate:types": "pnpm --filter @clubmed/server run generate:types && pnpm --filter @clubmed/caps run generate:types && pnpm --filter @clubmed/app run generate:types",
     "build": "pnpm -r run build",
     "build:storybook": "VITE_BASE_PATH=/storybook/ storybook build",
@@ -47,7 +48,7 @@
   "devDependencies": {
     "@chromatic-com/storybook": "^4.1.1",
     "@clubmed/trident-icons": "1.24.0",
-    "@clubmed/trident-ui": "2.1.0-beta.4",
+    "@clubmed/trident-ui": "2.1.0",
     "@cmflow/cli": "2.2.4",
     "@commitlint/cli": "19.8.1",
     "@commitlint/config-conventional": "19.8.1",

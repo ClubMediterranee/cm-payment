@@ -1,7 +1,9 @@
-import { constant, Inject, Service } from '@tsed/di';
+import { constant, Inject, logger, Service } from '@tsed/di';
 
 import {
+  Action,
   getV0PaymentsPaymentIdStatus,
+  getV3CustomersCustomerIdBookingsBookingId,
   PatchBookingPaymentModel,
   patchV2BookingsBookingId,
   PaymentRedirectRequestModel,
@@ -12,7 +14,9 @@ import {
   postV1PaymentsPaymentIdNotify,
   ValidPatchBookingRequestBookingStatusModel,
 } from '../../infra/api/__generated__/index.js';
+import { ActionResolverService } from '../action_resolver/ActionResolverService.js';
 import { PaymentConfigService } from '../payment_config/PaymentConfigService.js';
+import { OidcIssuerTypes } from '../payment_config/types.js';
 import { TEMPLATE_IDS } from './constants.js';
 import { PaymentRedirectRequestBody, PaymentRedirectRequestResult } from './models.js';
 import { buildConfirmationUrl } from './utils/buildConfirmationUrl.js';
@@ -22,6 +26,20 @@ import { poll } from './utils/poll.js';
 import { resolveBooking } from './utils/resolveBooking.js';
 import { retry } from './utils/retry.js';
 
+const logMaxWaitReached =
+  (step: string, paymentId: string) =>
+  ({ attempts, elapsedMs }: { attempts: number; elapsedMs: number }) =>
+    logger().warn({
+      event: 'PAYMENT_MAX_WAIT_REACHED',
+      step,
+      payment_id: paymentId,
+      attempts,
+      elapsed_ms: elapsedMs,
+    });
+
+/** A timed out redirect request may have been processed: sending it again could start a second DTMF redirect. */
+const isNotGatewayTimeout = (error: unknown) => (error as { status?: number })?.status !== 504;
+
 const MANUAL_CONNECTION_TYPE = 'Manual';
 
 @Service()
@@ -29,10 +47,18 @@ export class PaymentRedirectService {
   @Inject()
   protected paymentConfigService!: PaymentConfigService;
 
+  @Inject()
+  protected actionResolverService!: ActionResolverService;
+
   async createPaymentRedirect(
     body: PaymentRedirectRequestBody,
-    { locale }: { locale: string },
+    { locale, issuerType }: { locale: string; issuerType: OidcIssuerTypes },
   ): Promise<PaymentRedirectRequestResult> {
+    if (body.type === 'booking') {
+      const booking = await getV3CustomersCustomerIdBookingsBookingId(body.customer_id!, body.id);
+      this.actionResolverService.assertPaymentAllowed(booking, body.action, issuerType);
+    }
+
     const { bookingId, customerId } = await resolveBooking({
       type: body.type,
       id: body.id,
@@ -40,6 +66,7 @@ export class PaymentRedirectService {
       ...(body.connection_type !== MANUAL_CONNECTION_TYPE ? { comment: body.comments } : {}),
       ...(body.salesman_id ? { salesman_id: body.salesman_id } : {}),
       ...(body.opportunity_id ? { opportunity_id: body.opportunity_id } : {}),
+      ...(body.seller_email ? { seller_email: body.seller_email } : {}),
     });
 
     const proposalId = body.type === 'proposal' ? body.id : undefined;
@@ -52,6 +79,9 @@ export class PaymentRedirectService {
         amount: body.amount,
         currency: body.currency,
         callbackUrl: body.callback_url_seller || '',
+        action: body.action,
+        categoryPaymentMethod: body.category_payment_method,
+        templateId: body.template_id,
         proposalId,
         locale,
         comments: body.comments,
@@ -82,7 +112,12 @@ export class PaymentRedirectService {
       callbackUrl: body.callback_url,
       callbackUrlSeller: body.callback_url_seller,
       proposalId,
-      params: { mode: providersConfig[body.provider_id]?.display_type },
+      params: {
+        mode: providersConfig[body.provider_id]?.display_type,
+        action: body.action,
+        category_payment_method: body.category_payment_method,
+        template_id: body.template_id,
+      },
     });
 
     const redirectPayload = {
@@ -122,12 +157,23 @@ export class PaymentRedirectService {
       {
         attempts: settings.dtmf_redirect_retry_attempts,
         delay: settings.dtmf_redirect_retry_delay_ms,
+        shouldRetry: isNotGatewayTimeout,
+        onMaxWaitReached: logMaxWaitReached('dtmf_redirect_retry', paymentId),
       },
     );
   }
 
   async handlePaymentRedirect(paymentId: string, queryParams: Record<string, any>) {
-    const { callback_url, proposal_id, provider_id, locale, ...providerResponse } = queryParams;
+    const {
+      callback_url,
+      proposal_id,
+      provider_id,
+      locale,
+      action,
+      category_payment_method,
+      template_id,
+      ...providerResponse
+    } = queryParams;
 
     const providersConfig = await this.paymentConfigService.getPaymentProvidersConfig({ locale });
 
@@ -139,8 +185,12 @@ export class PaymentRedirectService {
     return buildConfirmationUrl({
       callbackUrl: callback_url,
       paymentData,
+      paymentId,
       proposalId: proposal_id,
       locale,
+      action,
+      categoryPaymentMethod: category_payment_method,
+      templateId: template_id,
     });
   }
 
@@ -151,6 +201,9 @@ export class PaymentRedirectService {
     amount,
     currency,
     callbackUrl,
+    action,
+    categoryPaymentMethod,
+    templateId,
     proposalId,
     locale,
     comments,
@@ -161,6 +214,9 @@ export class PaymentRedirectService {
     amount: string;
     currency: string;
     callbackUrl: string;
+    action: Action;
+    categoryPaymentMethod?: string;
+    templateId?: string;
     proposalId?: string;
     locale: string;
     comments: PatchBookingPaymentModel['comments'];
@@ -195,6 +251,9 @@ export class PaymentRedirectService {
       },
       proposalId,
       locale,
+      action,
+      categoryPaymentMethod,
+      templateId,
     });
   }
 
@@ -218,6 +277,7 @@ export class PaymentRedirectService {
     const response = await poll(() => getV0PaymentsPaymentIdStatus(paymentId), {
       attempts: settings.payment_status_poll_attempts,
       delay: settings.payment_status_poll_delay_ms,
+      onMaxWaitReached: logMaxWaitReached('payment_status_poll', paymentId),
       continue: (res) => res.finalisePaymentResponse.paiement.statutPaiement === 'PENDING',
     });
 

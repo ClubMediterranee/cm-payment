@@ -69,7 +69,7 @@ export const UnknownEnvironment: Story = {
     await waitFor(() =>
       expect(args.onEvent).toHaveBeenCalledWith({
         action: '',
-        name: 'error',
+        name: 'embed_error',
         data: expect.objectContaining({ code: 'REMOTE_LOAD_FAILED' }),
       }),
     );

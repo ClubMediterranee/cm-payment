@@ -1,6 +1,8 @@
 import { catchAsyncError } from '@tsed/core';
 import { DIContext, DITest, injectable, runInContext } from '@tsed/di';
 import { Exception } from '@tsed/exceptions';
+import axios from 'axios';
+import axiosRetry from 'axios-retry';
 
 import { HttpClient } from './HttpClient.js';
 import { serializeBulk } from './utils/serializeBulk.js';
@@ -192,6 +194,20 @@ describe('httpClient', () => {
       expect(error?.headers).toStrictEqual({});
       expect(error?.body).toBeUndefined();
       expect(!!error?.stack).toBe(true);
+    });
+    it('should throw a 504 when the call times out', async () => {
+      const { client, ctx } = await createServiceFixture();
+
+      vi.spyOn(client, 'raw').mockRejectedValue(
+        Object.assign(new Error('timeout of 8000ms exceeded'), { code: 'ECONNABORTED' }),
+      );
+
+      const error = await catchAsyncError<Exception>(() =>
+        runInContext(ctx, () => client.get('/test')),
+      );
+
+      expect(error?.status).toBe(504);
+      expect(error?.message).toBe('Gateway Timeout');
     });
     it('should throw error (with response information)', async () => {
       const { client, ctx } = await createServiceFixture();
@@ -467,6 +483,30 @@ describe('httpClient', () => {
           },
         }),
       );
+    });
+  });
+
+  describe('raw()', () => {
+    it('creates the axios instance once, with the base URL and no retry, then sends with it', async () => {
+      const { client } = await createServiceFixture();
+      const axiosInstance = vi.fn().mockResolvedValue({ data: 'ok' });
+      vi.mocked(axios.create)
+        .mockClear()
+        .mockReturnValueOnce(axiosInstance as never);
+      vi.mocked(axiosRetry).mockClear();
+
+      const first = await client.raw({ url: '/first' });
+      await client.raw({ url: '/second' });
+
+      expect(axios.create).toHaveBeenCalledTimes(1);
+      expect(axios.create).toHaveBeenCalledWith({ timeout: 8000, baseURL: '', headers: undefined });
+      expect(axiosRetry).toHaveBeenCalledWith(axiosInstance, {
+        retries: 0,
+        retryDelay: axiosRetry.exponentialDelay,
+      });
+      expect(axiosInstance).toHaveBeenNthCalledWith(1, { url: '/first' });
+      expect(axiosInstance).toHaveBeenNthCalledWith(2, { url: '/second' });
+      expect(first).toEqual({ data: 'ok' });
     });
   });
 });

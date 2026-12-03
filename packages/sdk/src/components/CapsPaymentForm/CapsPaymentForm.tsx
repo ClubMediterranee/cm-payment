@@ -4,6 +4,7 @@ import { type ReactNode, useRef } from 'react';
 import type { Action } from '../../__generated__/index.schemas';
 import { errorEvent, redirectEvent } from '../../embed/shared/events';
 import {
+  type CapsPaymentError,
   type CapsEvent,
   type CapsRemoteFormProps,
   type CapsTheme,
@@ -11,7 +12,7 @@ import {
 } from '../../embed/shared';
 import { CapsForm } from '../../providers/CapsForm';
 import { PaymentConfigProvider } from '../../providers/PaymentConfigProvider';
-import { contentByTheme, DEFAULT_CAPS_THEME } from '../../content/themes';
+import { contentByTheme, DEFAULT_CAPS_THEME } from '../../content/default';
 import { OidcIssuerTypes } from '../../types/CapsSettings';
 import type { Content, DeepPartial } from '../../types/Content';
 import { mergeFromPattern } from '../../utils/mergeFromPattern';
@@ -45,6 +46,7 @@ export function CapsPaymentForm(props: CapsPaymentFormProps) {
     salesNetworkId,
     salesmanId,
     opportunityId,
+    sellerEmail,
     action,
     reference,
     uuid,
@@ -66,8 +68,7 @@ export function CapsPaymentForm(props: CapsPaymentFormProps) {
     }
   };
 
-  const reportFlowError = (error: Error) =>
-    emit(errorEvent({ code: 'FLOW_ERROR', message: error.message }));
+  const reportFlowError = (error: CapsPaymentError) => emit(errorEvent(error));
 
   const oidc = { issuerType: issuerType as OidcIssuerTypes, accessToken: accessToken || '' };
   const api = { url: capsUrl, apiKey };
@@ -88,6 +89,7 @@ export function CapsPaymentForm(props: CapsPaymentFormProps) {
         salesNetworkId={salesNetworkId}
         salesmanId={salesmanId}
         opportunityId={opportunityId}
+        sellerEmail={sellerEmail}
         content={content}
         onNavigate={(request: NavigationRequest) => {
           if (latest.current.onRedirect?.(request.url) !== false) {

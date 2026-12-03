@@ -3,6 +3,7 @@ import { Radio } from '@clubmed/trident-ui/ui/forms/radios/index';
 import { TextField } from '@clubmed/trident-ui/ui/forms/TextField';
 import { PropsWithChildren, useState } from 'react';
 
+import { Action } from '../../__generated__/index.schemas';
 import { GLOBAL_CAPS_SETTINGS } from '../../config';
 import { usePaymentConfig } from '../../hooks/data/usePaymentConfig';
 import { usePaymentSchedule } from '../../hooks/data/usePaymentSchedule';
@@ -12,7 +13,7 @@ import { useFormContext, useWatch } from '../../hooks/utils/useForm';
 import { TOKENS } from '../../types/Tokens';
 import { formatCurrency, getCurrencySymbol } from '../../utils/formatCurrency';
 import { FormPanel } from '../ui/FormPanel';
-import { Popin } from '../ui/Popin';
+import { InfoPopin } from '../ui/InfoPopin';
 import { TitleSkeleton } from '../ui/skeletons';
 
 const NOT_THIS_TIME = '0';
@@ -20,7 +21,7 @@ const FREE_AMOUNT = 'free';
 
 export const Donation = ({ className, children }: PropsWithChildren<{ className?: string }>) => {
   const { content, locale } = useCapsConfigContext();
-  const { setValue, formState } = useFormContext();
+  const { setValue, getValues, formState } = useFormContext();
   const { data: paymentConfig } = usePaymentConfig();
 
   const { isOpen: isModalOpen, onOpen, onClose } = useDisclosure();
@@ -33,7 +34,10 @@ export const Donation = ({ className, children }: PropsWithChildren<{ className?
     paymentSchedule: [{ currency }],
   } = usePaymentSchedule();
 
-  if (!paymentConfig?.feature_flips?.is_donation_enabled) {
+  if (
+    !paymentConfig?.feature_flips?.is_donation_enabled ||
+    getValues('action') !== Action.PAYMENT_RESA
+  ) {
     return null;
   }
 
@@ -131,18 +135,22 @@ export const Donation = ({ className, children }: PropsWithChildren<{ className?
           <Icon name="AllInclusiveDonations" width="5rem" />
         </FormPanel>
 
-        <Popin isVisible={isModalOpen} onClose={onClose}>
-          <img
-            src={content.donation.imageUrl}
-            alt={content.donation.popinTitle}
-            className="w-full "
-          />
-          <div className="p-20 flex flex-col gap-10">
-            <h3 className="text-b2 font-serif">{content.donation.popinTitle}</h3>
-            <p className="text-b5">{content.donation.popinDescription}</p>
-            <p className="text-b5">{content.donation.popinFiscalInfo}</p>
-          </div>
-        </Popin>
+        <InfoPopin
+          isVisible={isModalOpen}
+          onClose={onClose}
+          closeLabel={content.donation.closeLabel}
+          title={content.donation.popinTitle}
+          media={
+            <img
+              src={content.donation.imageUrl}
+              alt=""
+              className="h-238 w-full object-cover sm:h-330"
+            />
+          }
+        >
+          <p>{content.donation.popinDescription}</p>
+          <p>{content.donation.popinFiscalInfo}</p>
+        </InfoPopin>
       </div>
     </div>
   );

@@ -74,6 +74,20 @@ export const freeDepositHandlers = [
   ...contactChoiceHandlers.slice(2),
 ];
 
+export const singleChoiceHandlers = [
+  handlers[0],
+  http.get('*/rest/payment_schedules/booking/*', () =>
+    Response.json([{ amount: 2000, currency: 'EUR' }]),
+  ),
+  http.get('*/rest/payment_providers/booking/*', () =>
+    Response.json({
+      payment_providers: [provider('PAYPAL', 'Pay with PayPal')],
+      buy_now_pay_later_providers: [],
+    }),
+  ),
+  handlers[3],
+];
+
 export const submitButton = (canvasElement: HTMLElement) =>
   canvasElement.querySelector('button[type=submit]');
 
@@ -100,7 +114,7 @@ export const providersHandler = (providers: object[]) =>
   );
 
 export const pickSchedule = async (canvas: ReturnType<typeof within>) =>
-  userEvent.click((await canvas.findAllByRole('radio'))[0]);
+  userEvent.click((await canvas.findAllByRole('button', { name: 'Select this option' }))[0]);
 
 export const pickProvider = async (canvas: ReturnType<typeof within>, description: string) =>
   userEvent.click(await canvas.findByText(description));
@@ -159,8 +173,10 @@ const hostedFieldProvider = (overrides: object = {}) =>
   cardProvider('MHIPAY', 'Pay by card', {
     configuration: {
       display_type: 'hosted_field',
+      // No script: the real HiPay SDK rejects fake credentials with an uncaught error, which
+      // Chromatic reports as a component error. The hosted field labels render without it.
       settings: {
-        script_url: 'https://stage-libs.hipay.com/js/sdkjs.js',
+        script_url: '',
         environment: 'stage',
         username: 'storybook',
         password: 'storybook',
@@ -177,7 +193,8 @@ export const billingWidgetHandlers = [
 ];
 
 export const donationHandlers = [
-  ...handlers.slice(0, 3),
+  http.get('*/rest/action_resolver/*', () => Response.json({ action: Action.PAYMENT_RESA })),
+  ...handlers.slice(1, 3),
   http.get('*/rest/payment_config', () =>
     Response.json({ feature_flips: { is_donation_enabled: true }, settings: {} }),
   ),

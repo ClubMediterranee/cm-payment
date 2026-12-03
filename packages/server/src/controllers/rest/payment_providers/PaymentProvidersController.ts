@@ -2,6 +2,7 @@ import { Controller, Inject } from '@tsed/di';
 import { PathParams, QueryParams } from '@tsed/platform-params';
 import { Enum, Get, Returns, Summary } from '@tsed/schema';
 
+import { ReturnsCapsError } from '../../../errors/ReturnsCapsError.js';
 import { IssuerType } from '../../../decorators/IssuerType.js';
 import { Locale } from '../../../decorators/Locale.js';
 import { UserAgent } from '../../../decorators/UserAgent.js';
@@ -14,6 +15,7 @@ import {
 import { PaymentProvidersResponseSchema } from '../../../services/payment_providers/models.js';
 import { PaymentProvidersService } from '../../../services/payment_providers/PaymentProvidersService.js';
 
+@ReturnsCapsError()
 @Controller('/payment_providers')
 export class PaymentProvidersController {
   @Inject()

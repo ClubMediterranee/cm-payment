@@ -3,6 +3,7 @@ import { noop, useMutation, useMutationState } from '@tanstack/react-query';
 import { paymentRedirectControllerCreate } from '../../../__generated__/bff';
 import type { CapsFormSchema } from '../../../schemas/capsFormSchema';
 import type { CapsSettings } from '../../../types/CapsSettings';
+import type { PspProviders } from '../../../types/PspProviders';
 import { useCapsConfigContext } from '../../utils/useCapsConfigContext';
 import { useWatchedPaymentProvider } from '../../utils/useWatchedPaymentProvider';
 
@@ -38,6 +39,7 @@ export const buildPaymentRedirectPayload = (
     sales_network_id,
     salesman_id,
     opportunity_id,
+    seller_email,
     billing_details: { email, mobile_phone, attendee, address },
   } = formData;
 
@@ -47,11 +49,14 @@ export const buildPaymentRedirectPayload = (
     customer_id: customerId,
     provider_id,
     connection_type: watchedPaymentProvider?.connection_type,
+    category_payment_method: watchedPaymentProvider?.category_payment_method,
     action,
     amount,
     currency,
     payment_condition_id,
-    template_id,
+    template_id: watchedPaymentProvider?.configuration?.requires_contact_choice
+      ? template_id
+      : undefined,
     donation_amount,
     uuid,
     reference,
@@ -73,6 +78,7 @@ export const buildPaymentRedirectPayload = (
     sales_network_id,
     salesman_id,
     opportunity_id: opportunity_id ?? opportunityId,
+    seller_email,
   };
 };
 
@@ -110,14 +116,16 @@ export const usePaymentRedirect = ({
   });
 };
 
-type MutationFilters = NonNullable<Parameters<typeof useMutationState>[0]>['filters'];
-type Predicate = NonNullable<MutationFilters>['predicate'];
-
-export const usePaymentRedirectState = ({ predicate }: { predicate?: Predicate } = {}) => {
+export const usePaymentRedirectState = ({ providerId }: { providerId: PspProviders }) => {
   const { type, id } = useCapsConfigContext();
 
   const data = useMutationState({
-    filters: { mutationKey: paymentRedirectMutationKey(type, id), status: 'success', predicate },
+    filters: {
+      mutationKey: paymentRedirectMutationKey(type, id),
+      status: 'success',
+      predicate: (mutation) =>
+        (mutation.state.variables as CapsFormSchema).provider_id === providerId,
+    },
     select: (mutation) => mutation.state.data as PaymentRedirectResult,
   });
 

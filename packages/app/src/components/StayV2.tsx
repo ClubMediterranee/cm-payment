@@ -1,7 +1,8 @@
-import { formatDate } from '@clubmed/caps';
+import { formatDate, renderTemplate } from '@clubmed/caps';
 import { Icon } from '@clubmed/trident-icons';
 import type { PropsWithChildren } from 'react';
 
+import { useContent } from '../hooks/useContent';
 import { useProduct } from '../hooks/useProduct';
 import type { StayModel } from '../hooks/useStay.js';
 import { useAppContext } from '../providers/AppProvider';
@@ -11,8 +12,8 @@ export type StayV2Props = {
   donationSlotRef?: (element: HTMLElement | null) => void;
 };
 
-const formatStayDate = (date?: string | null) => {
-  return formatDate(date, {
+const formatStayDate = (date: string | null | undefined, locale: string) => {
+  return formatDate(date, locale, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -34,11 +35,12 @@ const CheckedRow = ({ children }: PropsWithChildren) => (
 
 export const StayV2 = ({ stay, donationSlotRef }: StayV2Props) => {
   const { data: product } = useProduct(stay);
+  const { app } = useContent();
 
-  const { id } = useAppContext();
+  const { id, values } = useAppContext();
 
   return (
-    <div className="flex w-full flex-col gap-8 rounded-32 border border-lightGrey bg-white p-12">
+    <div className="flex w-full flex-col gap-12 rounded-32 border border-lightGrey bg-white p-20">
       <TicketRow>
         <div>
           <p className="text-sienna text-b5">{product?.destination?.countries?.[0].label}</p>
@@ -47,20 +49,31 @@ export const StayV2 = ({ stay, donationSlotRef }: StayV2Props) => {
       </TicketRow>
       <CheckedRow>
         <span>
-          A partir de {formatStayDate(stay.resortArrivalDate)} au{' '}
-          {formatStayDate(stay.resortDepartureDate)}
+          {renderTemplate(
+            app.stay.dates,
+            {
+              start: formatStayDate(stay.resortArrivalDate, values.locale),
+              end: formatStayDate(stay.resortDepartureDate, values.locale),
+            },
+            { asFragment: true },
+          )}
         </span>
       </CheckedRow>
       {!!stay.adultsCount && (
         <CheckedRow>
           <span>
-            Pour {stay.adultsCount} adultes
-            {stay.childrenCount ? ` et ${stay.childrenCount} enfants` : ''}
+            {stay.childrenCount
+              ? renderTemplate(
+                  app.stay.adultsAndChildren,
+                  { adults: stay.adultsCount, children: stay.childrenCount },
+                  { asFragment: true },
+                )
+              : renderTemplate(app.stay.adults, { adults: stay.adultsCount }, { asFragment: true })}
           </span>
         </CheckedRow>
       )}
       <TicketRow>
-        <span>Réference {id}</span>
+        <span>{renderTemplate(app.stay.reference, { id }, { asFragment: true })}</span>
       </TicketRow>
       <div ref={donationSlotRef} />
     </div>

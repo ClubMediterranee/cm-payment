@@ -10,6 +10,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 
 import { Stay, StayPlaceholder } from '../components/Stay';
 import { StayV2 } from '../components/StayV2';
+import { useContent } from '../hooks/useContent';
 import { useQueryParams } from '../hooks/useQueryParams';
 import { useStay } from '../hooks/useStay';
 import { useTheme } from '../hooks/useTheme';
@@ -25,6 +26,7 @@ export function PaymentPage() {
     uuid?: string;
   }>();
   const theme = useTheme();
+  const { app, content } = useContent();
   const { isOpen: isPaymentLoading, onOpen: onLoad, onClose: onLoadEnd } = useDisclosure();
 
   const ref = useRef<HTMLParagraphElement | null>(null);
@@ -69,10 +71,10 @@ export function PaymentPage() {
         )}
       >
         <div>
-          <h1 className="text-h3 w-full mb-8">Payment</h1>
+          <h1 className="text-h3 w-full mb-8">{app.payment.title}</h1>
 
-          <p>Nous ne parvenons pas à récupérer les informations de votre séjour.</p>
-          <p>Merci de réessayer ultérieurement.</p>
+          <p>{app.payment.stayUnavailable}</p>
+          <p>{app.payment.retryLater}</p>
         </div>
       </div>
     );
@@ -95,10 +97,12 @@ export function PaymentPage() {
       salesNetworkId={values.salesNetworkId}
       salesmanId={values.salesmanId}
       opportunityId={values.opportunityId}
+      sellerEmail={values.sellerEmail}
       action={action}
       reference={reference}
       uuid={uuid}
       theme={theme}
+      content={content}
       slots={isLegacy ? undefined : { donation: donationSlot }}
       onEvent={onEvent}
     />
@@ -118,7 +122,7 @@ export function PaymentPage() {
         )}
       >
         {isPaymentLoading && <LoadingPage />}
-        <h1 className="text-h3 w-full mb-8">Payment</h1>
+        <h1 className="text-h3 w-full mb-8">{app.payment.title}</h1>
         <Suspense fallback={<StayPlaceholder />}>
           <Stay stay={stay!} />
         </Suspense>
@@ -129,24 +133,28 @@ export function PaymentPage() {
   }
 
   return (
-    <div className="row-start-2 mx-auto w-10/12 md:max-w-1200">
+    <div className="row-start-2 w-full px-20 pt-40">
       {isPaymentLoading && <LoadingPage />}
-      <div className="mb-40 flex items-center gap-64 pt-40">
-        <hr className="m-0 h-px flex-1 border-0 bg-black" />
-        <h1 className="text-h3 font-serif font-bold italic">Payment</h1>
-        <hr className="m-0 h-px flex-1 border-0 bg-black" />
-      </div>
-      <div className="grid grid-cols-1 gap-20 md:grid-cols-4 md:items-start">
-        <aside className="md:order-2 md:sticky md:top-20">
+      <div className="mx-auto flex w-full max-w-1180 flex-col gap-20 md:flex-row md:items-start">
+        <aside className="md:order-2 md:sticky md:top-20 md:w-380 md:shrink-0">
           <Suspense fallback={<StayPlaceholder />}>
             <StayV2 stay={stay!} donationSlotRef={setDonationSlot} />
           </Suspense>
         </aside>
 
-        <div className="flex flex-col gap-8 items-center md:order-1 md:col-span-3">
-          {form}
-          {errorMessage}
-        </div>
+        <section className="flex min-w-0 flex-1 flex-col gap-20 md:order-1 md:max-w-780 md:gap-40">
+          <div className="flex items-center gap-12 md:gap-20">
+            <div aria-hidden="true" className="h-1 flex-1 bg-black" />
+            <h2 className="text-center font-serif text-h4 font-bold italic text-black md:text-h1">
+              {app.payment.title}
+            </h2>
+            <div aria-hidden="true" className="h-1 flex-1 bg-black" />
+          </div>
+          <div className="flex flex-col items-center gap-8">
+            {form}
+            {errorMessage}
+          </div>
+        </section>
       </div>
     </div>
   );

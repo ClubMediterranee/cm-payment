@@ -48,6 +48,7 @@ function CapsFormProvider({ children, action, onEvent, ...props }: CapsFormProps
     salesNetworkId,
     salesmanId,
     opportunityId,
+    sellerEmail,
   } = useCapsConfigContext();
   const isCurrentTheme = theme === 'current';
   const { isSeller } = useOidcContext();
@@ -117,6 +118,7 @@ function CapsFormProvider({ children, action, onEvent, ...props }: CapsFormProps
       sales_network_id: salesNetworkId,
       salesman_id: salesmanId,
       opportunity_id: opportunityId,
+      seller_email: sellerEmail,
     },
   });
 
@@ -144,7 +146,7 @@ export function CapsForm({
   errorFallback = FormErrorFallback,
   ...props
 }: CapsFormProps) {
-  const { oidc, id, theme } = useCapsConfigContext();
+  const { oidc, id, theme, customerId } = useCapsConfigContext();
   if (!id) {
     throw new Error('Either bookingId or proposalId must be provided');
   }
@@ -154,7 +156,7 @@ export function CapsForm({
   const defaultFallback = <GlobalFormSkeleton symbols={symbols} />;
 
   return (
-    <ErrorBoundary FallbackComponent={errorFallback}>
+    <ErrorBoundary key={customerId} FallbackComponent={errorFallback}>
       <Suspense fallback={fallback ?? defaultFallback}>
         <CapsFormProvider {...props}>{children}</CapsFormProvider>
       </Suspense>

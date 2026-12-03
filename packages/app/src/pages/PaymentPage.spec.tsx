@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 
+import { content } from '../__fixtures__/content';
 import { PaymentPage } from './PaymentPage';
 
 const formProps = vi.fn();
@@ -23,6 +24,10 @@ vi.mock('../components/StayV2', () => ({
 }));
 vi.mock('../hooks/useStay', () => ({ useStay: () => ({ status: 'success', stay: {} }) }));
 vi.mock('../hooks/useTheme', () => ({ useTheme: () => theme.current }));
+vi.mock('../hooks/useContent', async () => {
+  const { content } = await import('../__fixtures__/content');
+  return { useContent: () => content };
+});
 vi.mock('../hooks/useQueryParams', () => ({ useQueryParams: () => queryParams.current }));
 vi.mock('../providers/AppProvider', () => ({
   useAppContext: () => ({
@@ -46,9 +51,8 @@ describe('PaymentPage', () => {
     theme.current = 'current';
     render(<PaymentPage />);
 
-    expect(
-      screen.getByRole('heading', { name: 'Payment' }).parentElement!.querySelectorAll('hr'),
-    ).toHaveLength(2);
+    const title = screen.getByRole('heading', { level: 2, name: 'Payment' });
+    expect(title.parentElement!.querySelectorAll('[aria-hidden="true"]')).toHaveLength(2);
     expect(screen.getByTestId('stay-v2')).toBeTruthy();
     expect(screen.queryByTestId('stay')).toBeNull();
     expect(formProps.mock.lastCall![0]).toEqual(
@@ -59,13 +63,19 @@ describe('PaymentPage', () => {
   it('keeps the legacy stay card and the form in the legacy theme', () => {
     render(<PaymentPage />);
 
-    expect(
-      screen.getByRole('heading', { name: 'Payment' }).parentElement!.querySelectorAll('hr'),
-    ).toHaveLength(0);
+    expect(screen.getByRole('heading', { level: 1, name: 'Payment' })).toBeTruthy();
     expect(screen.getByTestId('stay')).toBeTruthy();
     expect(screen.queryByTestId('stay-v2')).toBeNull();
     expect(formProps.mock.lastCall![0]).toEqual(
       expect.objectContaining({ theme: 'legacy', slots: undefined }),
+    );
+  });
+
+  it('passes the CMS content to the form', () => {
+    render(<PaymentPage />);
+
+    expect(formProps.mock.lastCall![0]).toEqual(
+      expect.objectContaining({ content: content.content }),
     );
   });
 
@@ -77,7 +87,7 @@ describe('PaymentPage', () => {
       formProps.mock.lastCall![0].onEvent({
         action: '',
         name: 'error',
-        data: { code: 'FLOW_ERROR', message: 'Payment refused' },
+        data: { code: 'TECHNICAL_ERROR', message: 'Payment refused' },
       }),
     );
 

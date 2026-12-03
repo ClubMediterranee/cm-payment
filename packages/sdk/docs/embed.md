@@ -43,24 +43,29 @@ Section headings and the submit label of the webcomponent form can be overridden
 
 `onEvent` receives one object, `{ action, name, data }`, for every step of the payment page:
 
-| `action` | `name`     | `data`                              | Emitted                                                                                  |
-| -------- | ---------- | ----------------------------------- | ---------------------------------------------------------------------------------------- |
-| `''`     | `load`     |                                     | The payment request starts                                                               |
-| `''`     | `load_end` |                                     | The payment request ends (error or cancellation)                                         |
-| `click`  | `submit`   | `{ provider_id, amount, currency }` | The user submitted a valid form, right before the payment request. `amount` is a number. |
-| `''`     | `redirect` | `{ url }`                           | The flow is about to navigate (not emitted when `onRedirect` returns `false`)            |
-| `''`     | `error`    | `{ code, message }`                 | A payment or loading error                                                               |
+| `action` | `name`     | `data`                                                                      | Emitted                                                                                  |
+| -------- | ---------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `''`     | `load`     |                                                                             | The payment request starts                                                               |
+| `''`     | `load_end` |                                                                             | The payment request ends (error or cancellation)                                         |
+| `click`  | `submit`   | `{ provider_id, amount, currency, category_payment_method, payment_count }` | The user submitted a valid form, right before the payment request. `amount` is a number. |
+| `''`     | `redirect` | `{ url }`                                                                   | The flow is about to navigate (not emitted when `onRedirect` returns `false`)            |
+| `''`     | `error`    | `{ code, message }`                                                         | A payment or loading error                                                               |
 
 `onEvent` is fire-and-forget: its return value is ignored and an exception thrown by your handler does not interrupt the payment. `onRedirect` stays separate because it can take over the navigation.
+
+`category_payment_method` of `submit` is the category of the chosen payment method (`CreditCard`, `BankTransfer`, `DirectDebit`, `BuyNowPayLater`, `Cheque` or `Paypal`) and `payment_count` is the number of installments of the chosen payment option, `null` when it does not apply. `category_payment_method` is `''` when it does not apply.
 
 `submit` is a click, not a payment: a user can submit and be refused. The result arrives as query parameters on your `callbackUrl`:
 
 ```
 https://host.example/confirmation?payment_status=OK&payment_amount=1250.00&payment_currency=EUR
   &booking_id=…&provider_id=…&proposal_id=…&locale=fr-FR
+  &payment_id=…&action=PAYMENT_RESA&category_payment_method=CreditCard&template_id=6
 ```
 
 `payment_status` is one of `OK`, `PENDING`, `REFUSED_PSP`, `REFUSED_CM` or `CANCELED`. Count a conversion from the confirmation page only, to avoid counting a submit that was refused. `payment_amount` is a decimal string, whereas `amount` of `submit` is a number.
+
+`payment_id` identifies the payment (absent for a manual payment, which creates none), `action` is the action the payment was made for (for example `PAYMENT_RESA`) and `category_payment_method` is the category of the payment method (`CreditCard`, `BankTransfer`, `DirectDebit`, `BuyNowPayLater`, `Cheque` or `Paypal`). `template_id` is the contact channel chosen for a payment link: `6` (email), `4` (SMS) or `1` (call), absent otherwise. Your `callbackUrl` can already carry a query string: the parameters above are added to it.
 
 ## Without the webcomponent
 
@@ -88,7 +93,7 @@ The `theme` prop (`'legacy'` or `'current'`) picks the UI the form renders, and 
 
 The form serves one set of default texts, the one of the theme: the `'legacy'` texts are unchanged, and `content` overrides are merged on top of them.
 
-The `'current'` theme reveals the form step by step: each block shows once the fields before it are valid, and the submit button shows once the whole form is valid.
+The `'current'` theme reveals the payment panel once a schedule is chosen, then shows every block of the panel at once. The schedule and the payment methods render without a radio when there is only one choice, except when `PaymentPanel` receives `children`, which keeps the payment method radio.
 
 ## Webcomponent mode
 
@@ -97,7 +102,7 @@ The `'current'` theme reveals the form step by step: each block shows once the f
 import { CapsFormWebComponent } from '@clubmed/caps/webcomponent';
 ```
 
-- The form is rendered through `@module-federation/bridge-react`: the remote mounts its own React root in a host DOM node, so nothing is shared with the host (React 18 and 19 hosts are supported). The SDK, trident-ui v1 and Tailwind CSS are bundled in the remote.
+- The form is rendered through `@module-federation/bridge-react`: the remote mounts its own React root in a host DOM node, so nothing is shared with the host (React 18 and 19 hosts are supported). The SDK, trident-ui v2 (`2.1.0`) and Tailwind CSS are bundled in the remote.
 - `className` and `style` apply to the host container of the form.
 - Styles live in a shadow root: host styles do not reach CAPS and CAPS styles do not reach the host. Nothing to add to the host Tailwind configuration.
 - The host owns the authentication and passes `apiKey` and `accessToken`. The remote does not fetch the API key from the CAPS server.

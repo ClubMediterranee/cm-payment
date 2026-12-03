@@ -27,6 +27,13 @@ export interface ResolvedActionModel {
   action: ResolvedActionModelAction;
 }
 
+export interface CapsErrorModel {
+  /** @minLength 1 */
+  code: string;
+  /** @minLength 1 */
+  message: string;
+}
+
 export interface PaymentConfig {
   feature_flips?: FeatureFlipsConfig;
   settings?: PaymentSettings;
@@ -54,6 +61,8 @@ export interface PaymentSettings {
   theme?: PaymentSettingsTheme;
   [key: string]: unknown;
  }
+
+export interface PaymentContent { [key: string]: unknown }
 
 export interface PaymentRedirectRequestResult {
   redirect: ProviderRedirectModel;
@@ -96,6 +105,7 @@ export interface PaymentRedirectRequestBody {
   connection_type?: string;
   /** @minLength 1 */
   action: string;
+  category_payment_method?: string;
   /** @minLength 1 */
   amount: string;
   /** @minLength 1 */
@@ -111,6 +121,10 @@ export interface PaymentRedirectRequestBody {
   uuid?: string;
   reference?: string;
   comments?: string;
+  sales_network_id?: string;
+  salesman_id?: string;
+  opportunity_id?: string;
+  seller_email?: string;
 }
 
 export interface OverpaymentAllowanceOutputModel {
@@ -130,6 +144,11 @@ export interface VersionInfo {
   branch: string;
   /** @minLength 1 */
   version: string;
+  /**
+   * integration, staging, production or local
+   * @minLength 1
+   */
+  env_level: string;
 }
 
 export interface PaymentProvider1 {
@@ -246,9 +265,22 @@ export const paymentConfigControllerGetPaymentConfig = (
       );
     }
   
+/**
+ * @summary Get the CAPS wording for a given locale, merged over the global (*) content
+ */
+export const paymentContentControllerGetPaymentContent = (
+    
+ ) => {
+      return bffFetcher<PaymentContent>(
+      {url: `/rest/payment_content`, method: 'GET'
+    },
+      );
+    }
+  
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
     type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 export type PaymentConfigControllerGetPaymentConfigResult = NonNullable<Awaited<ReturnType<typeof paymentConfigControllerGetPaymentConfig>>>
+export type PaymentContentControllerGetPaymentContentResult = NonNullable<Awaited<ReturnType<typeof paymentContentControllerGetPaymentContent>>>

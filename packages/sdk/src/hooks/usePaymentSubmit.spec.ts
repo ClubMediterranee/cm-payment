@@ -4,11 +4,15 @@ import type { Mock } from 'vitest';
 import * as FormCallbacksContextModule from '../contexts/FormCallbacksContext';
 import type { CapsEvent } from '../embed/shared';
 import { CapsFormSchema } from '../schemas/capsFormSchema';
+import * as focusFirstErrorModule from '../utils/focusFirstError';
 import * as usePaymentRedirectModule from './data/usePaymentRedirect';
 import { usePaymentSubmit } from './usePaymentSubmit';
 import * as useTokenRetryModule from './useTokenRetry';
 import * as useFormModule from './utils/useForm';
 import * as useProviderIntegrationModeModule from './utils/useProviderIntegrationMode';
+import { defaultContent } from '../content/default';
+import { CapsApiError } from '../utils/apiError';
+import * as useWatchedPaymentProviderModule from './utils/useWatchedPaymentProvider';
 
 vi.mock('./utils/useProviderIntegrationMode');
 
@@ -62,6 +66,10 @@ describe('usePaymentSubmit', () => {
     vi.spyOn(useTokenRetryModule, 'useTokenRetry').mockReturnValue({
       handleTokenValidationError: mockHandleTokenValidationError,
     });
+
+    vi.spyOn(useWatchedPaymentProviderModule, 'useWatchedPaymentProvider').mockReturnValue(
+      undefined,
+    );
 
     vi.spyOn(useProviderIntegrationModeModule, 'useProviderIntegrationMode').mockReturnValue({
       iframe: false,
@@ -133,10 +141,71 @@ describe('usePaymentSubmit', () => {
     expect(onEventMock).toHaveBeenCalledWith({
       action: 'click',
       name: 'submit',
-      data: { provider_id: 'P1', amount: 1250, currency: 'EUR' },
+      data: {
+        provider_id: 'P1',
+        amount: 1250,
+        currency: 'EUR',
+        category_payment_method: '',
+        payment_count: null,
+      },
     });
     expect(onEventMock.mock.invocationCallOrder[0]).toBeLessThan(
       mockMutate.mock.invocationCallOrder[0],
+    );
+  });
+
+  it('should emit a null payment_count when the chosen option has no installments', async () => {
+    vi.spyOn(useWatchedPaymentProviderModule, 'useWatchedPaymentProvider').mockReturnValue({
+      category_payment_method: 'BankTransfer',
+      payment_conditions: { pix: [{ id: 'C0', payment_count: 0 }] },
+    } as unknown as ReturnType<typeof useWatchedPaymentProviderModule.useWatchedPaymentProvider>);
+    mockGetValues.mockReturnValue({
+      provider_id: 'EGCPIX',
+      amount: '5328',
+      currency: 'EUR',
+      payment_condition_id: 'C0',
+    });
+    const { result } = renderHook(() => usePaymentSubmit());
+
+    await result.current.handleSubmit({ preventDefault: vi.fn() } as any);
+
+    expect(onEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          category_payment_method: 'BankTransfer',
+          payment_count: null,
+        }),
+      }),
+    );
+  });
+
+  it('should emit the category of the payment method and the installment count of the chosen option', async () => {
+    vi.spyOn(useWatchedPaymentProviderModule, 'useWatchedPaymentProvider').mockReturnValue({
+      category_payment_method: 'CreditCard',
+      payment_conditions: {
+        visa: [
+          { id: 'C1', payment_count: 1 },
+          { id: 'C3', payment_count: 3 },
+        ],
+      },
+    } as unknown as ReturnType<typeof useWatchedPaymentProviderModule.useWatchedPaymentProvider>);
+    mockGetValues.mockReturnValue({
+      provider_id: 'P1',
+      amount: '1250.00',
+      currency: 'EUR',
+      payment_condition_id: 'C3',
+    });
+    const { result } = renderHook(() => usePaymentSubmit());
+
+    await result.current.handleSubmit({ preventDefault: vi.fn() } as any);
+
+    expect(onEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          category_payment_method: 'CreditCard',
+          payment_count: 3,
+        }),
+      }),
     );
   });
 
@@ -162,19 +231,36 @@ describe('usePaymentSubmit', () => {
     );
   });
 
-  it('should emit an error event when mutation fails', () => {
-    const testError = new Error('Payment failed');
-
+  it('should emit an error event with the wording of the API error code', () => {
     renderHook(() => usePaymentSubmit());
 
     const paymentRedirectCall = vi.mocked(usePaymentRedirectModule.usePaymentRedirect).mock
       .calls[0]?.[0];
-    paymentRedirectCall?.onError?.(testError);
+    paymentRedirectCall?.onError?.(
+      new CapsApiError('UNAVAILABLE_ACCOMMODATION', 409, 'Plus de chambre.'),
+    );
 
     expect(onEventMock).toHaveBeenCalledWith({
       action: '',
       name: 'error',
-      data: { code: 'FLOW_ERROR', message: 'Payment failed' },
+      data: {
+        code: 'UNAVAILABLE_ACCOMMODATION',
+        message: 'Plus de chambre.',
+      },
+    });
+  });
+
+  it('should emit the default wording for an unknown error', () => {
+    renderHook(() => usePaymentSubmit());
+
+    const paymentRedirectCall = vi.mocked(usePaymentRedirectModule.usePaymentRedirect).mock
+      .calls[0]?.[0];
+    paymentRedirectCall?.onError?.(new Error('Payment failed'));
+
+    expect(onEventMock).toHaveBeenCalledWith({
+      action: '',
+      name: 'error',
+      data: { code: 'TECHNICAL_ERROR', message: defaultContent.errors.default },
     });
   });
 
@@ -233,6 +319,22 @@ describe('usePaymentSubmit', () => {
     expect(mockHandleTokenValidationError).toHaveBeenCalledWith({
       token: { value: 'Token is required' },
     });
+  });
+
+  it('should focus the first error inside the submitted form on an invalid submit', async () => {
+    const focusFirstError = vi.spyOn(focusFirstErrorModule, 'focusFirstError').mockReturnValue();
+    mockHandleSubmit.mockImplementation(
+      (_onValid?: unknown, onInvalid?: (errors: any) => void) => async () => onInvalid?.({}),
+    );
+    const form = document.createElement('form');
+
+    const { result } = renderHook(() => usePaymentSubmit());
+
+    await result.current.handleSubmit({ target: form } as any);
+    expect(focusFirstError).toHaveBeenLastCalledWith(form);
+
+    await result.current.handleSubmit();
+    expect(focusFirstError).toHaveBeenLastCalledWith(document);
   });
 
   it('should retry with getValues when token retry is triggered', () => {

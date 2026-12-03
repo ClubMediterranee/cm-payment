@@ -34,6 +34,17 @@ export class DirectusClient {
     );
   }
 
+  getContents(locales: string[]) {
+    return this.client.request(
+      readItems('caps_content', {
+        fields: ['key', 'type', { translations: ['languages_code', 'value'] }],
+        filter: { status: { _eq: 'published' } },
+        deep: { translations: { _filter: { languages_code: { _in: locales } } } },
+        limit: -1,
+      }),
+    );
+  }
+
   /**
    * Published host origins allowed to embed CAPS.
    * TODO(CMAB-4432): regenerate the Directus schema types once the collection exists and drop the cast.
@@ -60,10 +71,10 @@ export class DirectusClient {
           'id',
           'default_display_type',
           'confirmation_strategy',
-          'logos',
           {
             settings: [
               'locale',
+              'logos',
               'display_type',
               'requires_token',
               'requires_expiry_date',

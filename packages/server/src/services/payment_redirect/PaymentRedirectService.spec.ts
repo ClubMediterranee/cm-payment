@@ -1,10 +1,13 @@
-import { DITest } from '@tsed/di';
+import { DITest, logger } from '@tsed/di';
 
 import * as api from '../../infra/api/__generated__/index.js';
 import { PaymentConfigService } from '../payment_config/PaymentConfigService.js';
+import { OidcIssuerTypes } from '../payment_config/types.js';
 import { PaymentRedirectService } from './PaymentRedirectService.js';
 
-vi.mock('../../infra/api/__generated__/index.js', () => ({
+vi.mock('../../infra/api/__generated__/index.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  getV3CustomersCustomerIdBookingsBookingId: vi.fn(),
   getV0PaymentsPaymentIdStatus: vi.fn(),
   postV1PaymentsPaymentIdNotify: vi.fn(),
   patchV2BookingsBookingId: vi.fn(),
@@ -52,6 +55,13 @@ function mockStrategy(providerId: string, strategy: 'status' | 'notify') {
 }
 
 describe('PaymentRedirectService', () => {
+  beforeEach(() => {
+    vi.mocked(api.getV3CustomersCustomerIdBookingsBookingId).mockResolvedValue({
+      allowed_to_pay: true,
+      payment_status: 'UNPAID',
+    } as any);
+  });
+
   afterEach(() => {
     DITest.reset();
     vi.clearAllMocks();
@@ -204,6 +214,69 @@ describe('PaymentRedirectService', () => {
       expect(redirectUrl).toContain('locale=fr-FR');
     });
 
+    it('should include payment_id, action and category_payment_method in callback URL', async () => {
+      const service = await invokeService();
+      mockStrategy('HIPAY', 'notify');
+
+      vi.mocked(api.postV1PaymentsPaymentIdNotify).mockResolvedValue({
+        payment_status: 'SUCCESS',
+        booking_id: 'BOOK555',
+        payment_amount: '80.00',
+        payment_currency: 'EUR',
+        provider_id: 'HIPAY',
+      } as any);
+
+      const redirectUrl = await service.handlePaymentRedirect('payment555', {
+        callback_url: 'https://example.com/callback',
+        provider_id: 'HIPAY',
+        action: 'PAYMENT_RESA',
+        category_payment_method: 'CreditCard',
+      });
+
+      const params = new URL(redirectUrl).searchParams;
+      expect(params.get('payment_id')).toBe('payment555');
+      expect(params.get('action')).toBe('PAYMENT_RESA');
+      expect(params.get('category_payment_method')).toBe('CreditCard');
+    });
+
+    it('should include the template_id chosen for the payment link in callback URL', async () => {
+      const service = await invokeService();
+      mockStrategy('HIPAY', 'notify');
+
+      vi.mocked(api.postV1PaymentsPaymentIdNotify).mockResolvedValue({} as any);
+
+      const redirectUrl = await service.handlePaymentRedirect('payment777', {
+        callback_url: 'https://example.com/callback',
+        provider_id: 'HIPAY',
+        template_id: '4',
+        status: 'captured',
+      });
+
+      expect(new URL(redirectUrl).searchParams.get('template_id')).toBe('4');
+      expect(api.postV1PaymentsPaymentIdNotify).toHaveBeenCalledWith('payment777', {
+        provider_response: 'status=captured',
+      });
+    });
+
+    it('should not forward action to the provider notification', async () => {
+      const service = await invokeService();
+      mockStrategy('HIPAY', 'notify');
+
+      vi.mocked(api.postV1PaymentsPaymentIdNotify).mockResolvedValue({} as any);
+
+      await service.handlePaymentRedirect('payment666', {
+        callback_url: 'https://example.com/callback',
+        provider_id: 'HIPAY',
+        action: 'PAYMENT_RESA',
+        category_payment_method: 'CreditCard',
+        status: 'captured',
+      });
+
+      expect(api.postV1PaymentsPaymentIdNotify).toHaveBeenCalledWith('payment666', {
+        provider_response: 'status=captured',
+      });
+    });
+
     it('should default notify response fields to empty strings when missing', async () => {
       const service = await invokeService();
       mockStrategy('HIPAY', 'notify');
@@ -278,10 +351,47 @@ describe('PaymentRedirectService', () => {
       expect(api.getV0PaymentsPaymentIdStatus).toHaveBeenCalledTimes(2);
       expect(redirectUrl).toContain('payment_status=SUCCESS');
     });
+
+    it('should stop polling at the maximum wait when Directus asks for too many attempts', async () => {
+      const service = await invokeService();
+      mockStrategy('EVOXPAY', 'status');
+      getPaymentConfig.mockResolvedValue({
+        feature_flips: {},
+        settings: { payment_status_poll_attempts: 100, payment_status_poll_delay_ms: 9000 },
+      });
+      const warn = vi.spyOn(logger(), 'warn');
+      vi.mocked(api.getV0PaymentsPaymentIdStatus).mockResolvedValue({
+        finalisePaymentResponse: {
+          paiement: { statutPaiement: 'PENDING', montantVersement: '100.00', codeDevise: 'EUR' },
+          dossier: { numeroDossier: 'BOOK333' },
+        },
+      } as any);
+
+      vi.useFakeTimers();
+      const promise = service.handlePaymentRedirect('payment333', {
+        callback_url: 'https://example.com/callback',
+        provider_id: 'EVOXPAY',
+      });
+      await vi.runAllTimersAsync();
+      const redirectUrl = await promise;
+      vi.useRealTimers();
+
+      // Calls at 0, 9 and 18 s: a 4th one at 27 s would pass the 20 s maximum wait.
+      expect(api.getV0PaymentsPaymentIdStatus).toHaveBeenCalledTimes(3);
+      expect(redirectUrl).toContain('payment_status=PENDING');
+      expect(warn).toHaveBeenCalledWith(
+        expect.objectContaining({
+          event: 'PAYMENT_MAX_WAIT_REACHED',
+          step: 'payment_status_poll',
+          payment_id: 'payment333',
+          attempts: 3,
+        }),
+      );
+    });
   });
 
   describe('manual provider confirmation', () => {
-    const context = { locale: 'fr-FR' };
+    const context = { locale: 'fr-FR', issuerType: OidcIssuerTypes.GM };
     const manualBody = {
       type: 'booking' as const,
       id: 'BOOK_OK',
@@ -312,6 +422,21 @@ describe('PaymentRedirectService', () => {
       expect(redirect.url).toContain('booking_id=BOOK_OK');
       expect(redirect.url).toContain('payment_amount=100');
       expect(redirect.url).toContain('payment_currency=EUR');
+    });
+
+    it('adds the action and the category of the payment method to the redirect', async () => {
+      const service = await invokeService();
+      vi.mocked(api.patchV2BookingsBookingId).mockResolvedValue(undefined as any);
+
+      const { redirect } = await service.createPaymentRedirect(
+        { ...manualBody, category_payment_method: 'Cheque' },
+        context,
+      );
+
+      const params = new URL(redirect.url).searchParams;
+      expect(params.get('action')).toBe('PAYMENT_RESA');
+      expect(params.get('category_payment_method')).toBe('Cheque');
+      expect(params.has('payment_id')).toBe(false);
     });
 
     it('forwards the comment on the payment when provided', async () => {
@@ -357,7 +482,7 @@ describe('PaymentRedirectService', () => {
       callback_url: 'https://client.callback',
     };
 
-    const context = { locale: 'fr-FR' };
+    const context = { locale: 'fr-FR', issuerType: OidcIssuerTypes.GM };
 
     beforeEach(() => {
       vi.mocked(api.postV1Payments).mockResolvedValue({ id: 'PAY1' } as any);
@@ -368,11 +493,49 @@ describe('PaymentRedirectService', () => {
       mockStrategy('EVOXPAY', 'status');
     });
 
+    it('refuses to create the payment when the agency collects the booking', async () => {
+      const service = await invokeService();
+      vi.mocked(api.getV3CustomersCustomerIdBookingsBookingId).mockResolvedValue({
+        allowed_to_pay: false,
+        payment_status: 'UNPAID',
+      } as any);
+
+      await expect(
+        service.createPaymentRedirect({ ...baseBody, action: 'PAYMENT_SOLDE' as any }, context),
+      ).rejects.toMatchObject({ status: 403 });
+      expect(api.postV1Payments).not.toHaveBeenCalled();
+    });
+
+    it('creates the payment for the PARTNERS issuer even when the agency collects', async () => {
+      const service = await invokeService();
+      vi.mocked(api.getV3CustomersCustomerIdBookingsBookingId).mockResolvedValue({
+        allowed_to_pay: false,
+        payment_status: 'UNPAID',
+      } as any);
+
+      await service.createPaymentRedirect(baseBody, {
+        ...context,
+        issuerType: OidcIssuerTypes.PARTNERS,
+      });
+
+      expect(api.postV1Payments).toHaveBeenCalled();
+    });
+
+    it('does not check the booking allowance for a proposal', async () => {
+      const service = await invokeService();
+      vi.mocked(api.getV2ProposalsProposalId).mockResolvedValue({ households: [] } as any);
+      vi.mocked(api.postV3Bookings).mockResolvedValue({ booking_id: 'BOOK1' } as any);
+
+      await service.createPaymentRedirect({ ...baseBody, type: 'proposal' }, context);
+
+      expect(api.getV3CustomersCustomerIdBookingsBookingId).not.toHaveBeenCalled();
+    });
+
     it('creates the payment and returns the provider redirect for a standard payment', async () => {
       const service = await invokeService();
 
       const result = await service.createPaymentRedirect(
-        { ...baseBody, template_id: '6' },
+        { ...baseBody, template_id: '6', category_payment_method: 'CreditCard' },
         context,
       );
 
@@ -391,6 +554,11 @@ describe('PaymentRedirectService', () => {
         expect.objectContaining({ template_id: '6' }),
       );
       expect(result.payment?.callbacks.callback_url).toContain('mode=redirect');
+      expect(result.payment?.callbacks.callback_url).toContain('action=PAYMENT_RESA');
+      expect(result.payment?.callbacks.callback_url).toContain(
+        'category_payment_method=CreditCard',
+      );
+      expect(result.payment?.callbacks.callback_url).toContain('template_id=6');
       expect(result.payment?.callbacks.callback_url).toContain(
         `${BASE_URL}/rest/payment_redirect/PAY1`,
       );
@@ -461,6 +629,23 @@ describe('PaymentRedirectService', () => {
       expect(api.postV0PaymentsPaymentIdRedirectRequest).toHaveBeenCalledTimes(3);
       expect(result.redirect).toEqual({ url: 'https://psp', method: 'GET' });
       vi.useRealTimers();
+    });
+
+    it('does not replay a DTMF redirect request that timed out', async () => {
+      const service = await invokeService();
+      const error = Object.assign(new Error('Gateway Timeout'), { status: 504 });
+      vi.mocked(api.postV0PaymentProvidersProviderIdRequestToken).mockResolvedValue({
+        token: 'DTMF_TOKEN',
+      } as any);
+      vi.mocked(api.postV0PaymentsPaymentIdRedirectRequest).mockRejectedValueOnce(error);
+
+      await expect(
+        service.createPaymentRedirect(
+          { ...baseBody, template_id: '1', uuid: 'CALL_UUID' },
+          context,
+        ),
+      ).rejects.toBe(error);
+      expect(api.postV0PaymentsPaymentIdRedirectRequest).toHaveBeenCalledTimes(1);
     });
 
     it('does not retry a standard (non-DTMF) redirect request', async () => {
@@ -610,6 +795,47 @@ describe('PaymentRedirectService', () => {
 
       expect(api.postV3Bookings).toHaveBeenCalledWith(
         expect.objectContaining({ salesman_id: 'SALESMAN_42' }),
+      );
+    });
+
+    it('passes seller_email to postV3Bookings when creating from a proposal', async () => {
+      const service = await invokeService();
+      vi.mocked(api.getV2ProposalsProposalId).mockResolvedValue({
+        households: [{ attendees: [{ customer_id: 'CUST_FROM_PROPOSAL' }] }],
+      } as any);
+      vi.mocked(api.postV3Bookings).mockResolvedValue({ booking_id: 'BOOK_FROM_PROPOSAL' } as any);
+
+      await service.createPaymentRedirect(
+        {
+          ...baseBody,
+          type: 'proposal',
+          id: 'PROP1',
+          customer_id: undefined,
+          template_id: '6',
+          seller_email: 'seller@clubmed.com',
+        },
+        context,
+      );
+
+      expect(api.postV3Bookings).toHaveBeenCalledWith(
+        expect.objectContaining({ seller_email: 'seller@clubmed.com' }),
+      );
+    });
+
+    it('does not include seller_email in postV3Bookings when absent', async () => {
+      const service = await invokeService();
+      vi.mocked(api.getV2ProposalsProposalId).mockResolvedValue({
+        households: [{ attendees: [{ customer_id: 'CUST_FROM_PROPOSAL' }] }],
+      } as any);
+      vi.mocked(api.postV3Bookings).mockResolvedValue({ booking_id: 'BOOK_FROM_PROPOSAL' } as any);
+
+      await service.createPaymentRedirect(
+        { ...baseBody, type: 'proposal', id: 'PROP1', customer_id: undefined, template_id: '6' },
+        context,
+      );
+
+      expect(api.postV3Bookings).toHaveBeenCalledWith(
+        expect.not.objectContaining({ seller_email: expect.anything() }),
       );
     });
   });

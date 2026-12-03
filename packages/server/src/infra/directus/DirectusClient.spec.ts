@@ -44,6 +44,49 @@ describe('DirectusClient', () => {
     });
   });
 
+  describe('getContents', () => {
+    it('fetches the published contents with their translations in the given locales', async () => {
+      const contents = [
+        {
+          key: 'cgv.heading',
+          type: 'string',
+          translations: [{ languages_code: 'fr-FR', value: 'CGV' }],
+        },
+      ];
+      requestMock.mockResolvedValue(contents);
+
+      const result = await client.getContents(['fr-FR', 'en-US']);
+
+      expect(result).toEqual(contents);
+      expect(requestMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          collection: 'caps_content',
+          query: expect.objectContaining({
+            filter: { status: { _eq: 'published' } },
+            deep: {
+              translations: { _filter: { languages_code: { _in: ['fr-FR', 'en-US'] } } },
+            },
+          }),
+        }),
+      );
+    });
+  });
+
+  describe('getAllowedOrigins', () => {
+    it('fetches the published origins of the caps_allowed_origins collection', async () => {
+      const origins = [{ origin: 'https://seller.example' }];
+      requestMock.mockResolvedValue(origins);
+
+      const result = await client.getAllowedOrigins();
+
+      expect(result).toEqual(origins);
+      expect(requestMock).toHaveBeenCalledWith({
+        collection: 'caps_allowed_origins',
+        query: { fields: ['origin'], filter: { status: { _eq: 'published' } }, limit: -1 },
+      });
+    });
+  });
+
   describe('getProviders', () => {
     it('fetches providers from the caps_providers collection with nested settings', async () => {
       const providers = [
@@ -71,8 +114,7 @@ describe('DirectusClient', () => {
             fields: expect.arrayContaining([
               'id',
               'default_display_type',
-              'logos',
-              expect.objectContaining({ settings: expect.any(Array) }),
+              expect.objectContaining({ settings: expect.arrayContaining(['logos']) }),
             ]),
           }),
         }),

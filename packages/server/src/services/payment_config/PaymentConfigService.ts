@@ -1,5 +1,7 @@
 import { Inject, Service } from '@tsed/di';
+import set from 'lodash/set.js';
 
+import { DEFAULT_ERROR_MESSAGE, FALLBACK_CONTENT_LOCALE } from './constants.js';
 import { PaymentConfigRepository } from './PaymentConfigRepository.js';
 import { configMatchRules, findByRules, providerMatchRules } from './resolvers.js';
 import {
@@ -47,6 +49,35 @@ export class PaymentConfigService {
     return { feature_flips, settings };
   }
 
+  async getContent(locale: string): Promise<Record<string, unknown>> {
+    const contents = await this.paymentConfigRepository.getContents([
+      locale,
+      FALLBACK_CONTENT_LOCALE,
+    ]);
+
+    return contents.reduce<Record<string, unknown>>((content, { key, type, values }) => {
+      const value = values[locale] ?? values[FALLBACK_CONTENT_LOCALE];
+
+      if (value == null) {
+        return content;
+      }
+
+      return set(
+        content,
+        key,
+        type === 'boolean' ? value === 'true' : type === 'number' ? Number(value) : value,
+      );
+    }, {});
+  }
+
+  async getErrorMessage(locale: string, code: string): Promise<string> {
+    const { errors } = (await this.getContent(locale).catch(() => ({}))) as {
+      errors?: { codes?: Record<string, string>; default?: string };
+    };
+
+    return errors?.codes?.[code] ?? errors?.default ?? DEFAULT_ERROR_MESSAGE;
+  }
+
   async getPaymentProvidersConfig({
     locale,
     issuerType,
@@ -79,7 +110,7 @@ export class PaymentConfigService {
             settings,
             display_type: provider.default_display_type,
             confirmation_strategy: provider.confirmation_strategy ?? 'status',
-            logos: provider.logos ?? [],
+            logos: resolved?.logos ?? [],
           },
         ] as const;
       }),

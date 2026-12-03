@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { FormSubmitContext } from '../../contexts/FormSubmitContext';
 import { CapsPaymentForm, type CapsPaymentFormProps } from './CapsPaymentForm';
+import { defaultContent } from '../../content/default';
 
 const providerProps = vi.fn();
 const formProps = vi.fn();
@@ -15,7 +16,7 @@ vi.mock('../../utils/navigate', () => ({
 
 vi.mock('../../providers/PaymentConfigProvider', async () => {
   const { CapsConfigContext } = await import('../../contexts/CapsConfigContext');
-  const { contentByTheme } = await import('../../content/themes');
+  const { contentByTheme } = await import('../../content/default');
   const { mergeFromPattern } = await import('../../utils/mergeFromPattern');
 
   return {
@@ -260,7 +261,13 @@ describe('CapsPaymentForm', () => {
     const submit = {
       action: 'click',
       name: 'submit',
-      data: { provider_id: 'P1', amount: 1250, currency: 'EUR' },
+      data: {
+        provider_id: 'P1',
+        amount: 1250,
+        currency: 'EUR',
+        category_payment_method: 'CreditCard',
+        payment_count: 1,
+      },
     };
     act(() => lastFormProps().onEvent({ action: '', name: 'load' }));
     act(() => lastFormProps().onEvent(submit));
@@ -279,7 +286,7 @@ describe('CapsPaymentForm', () => {
     const error = {
       action: '',
       name: 'error',
-      data: { code: 'FLOW_ERROR', message: 'Payment refused' },
+      data: { code: 'TECHNICAL_ERROR', message: 'Payment refused' },
     };
 
     act(() => lastFormProps().onEvent(error));
@@ -296,11 +303,11 @@ describe('CapsPaymentForm', () => {
       <>{lastFormProps().errorFallback({ error: 'boom', resetErrorBoundary: vi.fn() })}</>,
     );
 
-    expect(getByRole('alert').textContent).toContain('boom');
+    expect(getByRole('alert').textContent).toContain(defaultContent.errors.default);
     expect(onEvent).toHaveBeenLastCalledWith({
       action: '',
       name: 'error',
-      data: { code: 'FLOW_ERROR', message: 'boom' },
+      data: { code: 'TECHNICAL_ERROR', message: defaultContent.errors.default },
     });
   });
 

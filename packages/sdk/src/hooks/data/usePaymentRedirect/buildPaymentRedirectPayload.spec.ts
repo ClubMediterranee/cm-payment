@@ -39,6 +39,8 @@ describe('buildPaymentRedirectPayload', () => {
   it('maps the form data, settings and provider into the BFF payload', () => {
     const payload = buildPaymentRedirectPayload(formData, settings, {
       connection_type: 'E-commerce',
+      category_payment_method: 'CreditCard',
+      configuration: { requires_contact_choice: true },
     } as any);
 
     expect(payload).toEqual({
@@ -47,6 +49,7 @@ describe('buildPaymentRedirectPayload', () => {
       customer_id: 'customer-888',
       provider_id: 'EVOXPAY',
       connection_type: 'E-commerce',
+      category_payment_method: 'CreditCard',
       action: 'PAYMENT_RESA',
       amount: '100',
       currency: 'EUR',
@@ -86,5 +89,26 @@ describe('buildPaymentRedirectPayload', () => {
     expect(payload.billing_details.address1).toBeUndefined();
     expect(payload.billing_details.first_name).toBeUndefined();
     expect(payload.connection_type).toBeUndefined();
+    expect(payload.category_payment_method).toBeUndefined();
+  });
+
+  it.each([false, undefined])(
+    'omits the template when requires_contact_choice is %s',
+    (requires_contact_choice) => {
+      const payload = buildPaymentRedirectPayload(formData, settings, {
+        configuration: { requires_contact_choice },
+      } as any);
+
+      expect(payload.template_id).toBeUndefined();
+    },
+  );
+
+  it('forwards the seller email from the form data', () => {
+    const payload = buildPaymentRedirectPayload(
+      { ...formData, seller_email: 'seller@clubmed.com' },
+      settings,
+    );
+
+    expect(payload.seller_email).toBe('seller@clubmed.com');
   });
 });

@@ -9,8 +9,11 @@ import formRawbody from 'fastify-raw-body';
 import * as rest from '../controllers/rest/index.js';
 import { embedHttpPlugin } from './embed/embedHttpPlugin.js';
 import { setMfeCacheHeaders } from './embed/mfeStatics.js';
+import { REST_MOUNT_PATH } from './http/paths.js';
+import { restCacheControlPlugin } from './http/restCacheControlPlugin.js';
 import loggerConfig from './logger/index.js';
 import { proxyConfig } from './proxy/index.js';
+import { setStaticsCacheHeaders } from './statics/cacheHeaders.js';
 import { envs } from './utils/index.js';
 
 const pkg = JSON.parse(readFileSync('./package.json', { encoding: 'utf8' }));
@@ -35,7 +38,8 @@ export const config: Partial<TsED.Configuration> = {
   },
   logger: loggerConfig,
   cache: {
-    ttl: 300,
+    // Milliseconds: @tsed/platform-cache passes it as is to cache-manager 5 (tsedio/tsed#3547).
+    ttl: 5 * 60_000,
     store: 'memory',
   },
   extends: [DotEnvsConfigSource],
@@ -44,7 +48,7 @@ export const config: Partial<TsED.Configuration> = {
   httpPort: process.env['PORT'] || 8083,
   httpsPort: false, // CHANGE
   mount: {
-    '/rest': [...Object.values(rest)],
+    [REST_MOUNT_PATH]: [...Object.values(rest)],
   },
   views: {
     root: join(process.cwd(), '../views'),
@@ -61,6 +65,7 @@ export const config: Partial<TsED.Configuration> = {
   plugins: [
     // Must be registered before the `/api` proxy so that CORS and framing hooks also apply to it.
     embedHttpPlugin,
+    restCacheControlPlugin,
     accepts,
     // cookie,
     {
@@ -87,13 +92,15 @@ export const config: Partial<TsED.Configuration> = {
     '/storybook': {
       isApp: true,
       root: join(rootDir, '..', '..', 'storybook-static'),
-      maxAge: '1d',
+      cacheControl: false,
+      setHeaders: setStaticsCacheHeaders,
       wildcard: false,
     },
     '/': {
       isApp: true,
       root: join(rootDir, '..', 'app', 'dist'),
-      maxAge: '1d',
+      cacheControl: false,
+      setHeaders: setStaticsCacheHeaders,
       wildcard: false,
     },
   },

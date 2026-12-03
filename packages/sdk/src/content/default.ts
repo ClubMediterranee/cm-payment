@@ -1,4 +1,7 @@
-import { Content } from '../types/Content';
+import type { CapsTheme } from '../embed/shared';
+import wechatScanUrl from '../integrations/wechat/assets/wechat-scan.webp';
+import type { Content } from '../types/Content';
+import { mergeFromPattern } from '../utils/mergeFromPattern';
 
 export const defaultContent: Content = {
   paymentProviders: {
@@ -21,31 +24,24 @@ export const defaultContent: Content = {
   },
   paymentSchedule: {
     heading: 'Choose the payment schedule',
-    payFullAmount: 'I pay today the full amount of {amount}',
-    payDeposit:
-      'I pay today, at no charge, a deposit of {amount} and at the latest on {deadline} the balance of {balance}',
-    cards: {
-      select: 'Select this option',
-      selected: 'Selected option',
-      payInFull: {
-        title: 'Pay in full today',
-        description: 'I pay the total amount of',
-        caption: 'Total price',
-      },
-      payInTwo: {
-        title: 'Pay in 2x',
-        description:
-          'I pay by credit card the deposit of {deposit}, and I agree to an automatic withdrawal of the remaining balance of {balance} on {deadline}',
-      },
-      payMonthly: {
-        title: 'Pay monthly',
-        from: 'from',
-        caption: 'Per month',
-      },
+    select: 'Select this option',
+    selected: 'Selected option',
+    moreInformation: 'More information',
+    close: 'Close',
+    full: {
+      title: 'Pay in full today',
+      description: 'I pay today the total amount of',
+      caption: 'Total price',
     },
-    buyNowPayLater: {
-      iconLabel: 'I pay in {icon} by credit card',
-      priceLabel: 'Pay monthly from {price}',
+    deposit: {
+      title: 'Pay in 2x',
+      description: 'I pay a {deposit} deposit today followed by {balance} on {deadline}',
+      info: 'The due date for the balance is indicated on your booking confirmation, and free payment options are available until this payment',
+    },
+    monthly: {
+      title: 'Pay monthly',
+      from: 'from',
+      caption: 'Per month',
       unavailable: 'Pay Monthly is currently unavailable',
       simulationLabel:
         'I pay in {icon} a total of {total} (incl. {cost} financing cost): {instalments}',
@@ -54,15 +50,18 @@ export const defaultContent: Content = {
       instalmentOther: '{count}th due date on {date}',
       feesInclude: '(including {amount} € of costs)',
     },
+    installments: {
+      title: 'I pay in {icon} by credit card',
+      cardTitle: 'I pay in',
+      cardDescription: 'by credit card',
+    },
   },
   cgv: {
     heading: 'General Terms and Conditions of Sale',
-    title: 'Terms and Conditions',
-    content:
-      'Validating my reservation implies a payment obligation. [FBL] I am informed of the obligation to present a negative test result or proof of complete vaccination for Covid-19 to access the Resort between May 21 and September 30, 2021 (details on the Resort page). I accept the General Conditions of Sale and declare that I have also read the Information Form.*',
+    terms:
+      'I acknowledge that confirming my booking entails a payment obligation. I accept the [General Terms and Conditions of Sale and confirm that I have also read the Information Form.]()',
     validation: {
-      required: 'You must accept the terms and conditions',
-      mustAccept: 'You must accept the T&C',
+      mustAccept: 'Please accept the terms and conditions of sale',
     },
   },
   comments: {
@@ -74,7 +73,6 @@ export const defaultContent: Content = {
   },
   contactChoice: {
     heading: 'How would you like to be contacted?',
-    title: 'What type of channel?',
     choiceLabel: 'By {label}',
     validation: {
       required: 'Contact choice information is required',
@@ -104,13 +102,25 @@ export const defaultContent: Content = {
     },
   },
   creditCardForm: {
-    title: 'Card details',
     fullName: 'Cardholder name',
     cardNumber: 'Card number',
-    expiryDate: 'Expiry date',
-    cvc: 'Security code',
+    expiryDate: 'Expiration',
+    cvc: 'Security code (CVV)',
+    placeholders: {
+      cardHolder: 'Surname Name',
+      cardNumber: 'XXXX XXXX XXXX XXXX',
+      expiryDate: 'YYYY / MM',
+      cvc: 'XXX',
+    },
+    hints: {
+      cardHolder: 'As written on the card',
+      cardNumber: '16 digits',
+      expiryDate: 'YYYY / MM',
+      cvc: '3 or 4 digits',
+    },
     validation: {
       expiryDate: 'Expiry date is required',
+      expiryDateInvalid: 'Enter a valid expiration date',
       expired: 'Card is expired',
       cardHolder: 'Cardholder name is required',
       cardNumber: 'Invalid card number',
@@ -120,13 +130,11 @@ export const defaultContent: Content = {
     },
   },
   freeDeposit: {
-    title: 'Pay the amount of your choice without fees',
     totalRemaining: 'Total due :',
     before: 'Before',
     payNowLabel: 'Amount desired by the client',
     placeholder: 'Please enter an amount',
     validation: {
-      required: 'Please enter an amount',
       positive: 'The amount must be greater than 0',
       maxExceeded: 'The amount cannot exceed the remaining total',
     },
@@ -139,7 +147,6 @@ export const defaultContent: Content = {
   },
   cardInstallments: {
     heading: 'Choose your card installments',
-    title: 'Payment method',
     selectCardType: 'Select your card type',
     selectInstallments: 'Select the number of installments',
     placeholder: 'Choose',
@@ -151,8 +158,9 @@ export const defaultContent: Content = {
   },
   billingAddress: {
     heading: 'Billing address',
-    title: 'Billing Address',
     additionalInformation: 'Additional information',
+    sameAsMainTraveler: 'Same as main traveler',
+    mandatoryField: '*Mandatory field',
     hints: {
       first_name: 'Matching Passport/ID',
       last_name: 'Matching Passport/ID',
@@ -179,22 +187,16 @@ export const defaultContent: Content = {
       required: 'This field is required',
       maxLength: 'Maximum length exceeded',
       pattern: 'Invalid format',
-      invalidValue: 'Invalid value',
-    },
-    errors: {
-      schemaFetchFailed: 'Failed to load billing address form. Please try again.',
-      schemaInvalid: 'Billing address form configuration error. Please contact support.',
     },
   },
   wechat: {
+    instruction:
+      'After you press continue, please scan the QR code with the WeChat Pay scanner. Total amount due {amount}',
     payLabel: 'Scan now to pay:',
-    scanLabel: 'Please scan',
-    tutorial: {
-      title: 'After you press continue',
-      subtitle: 'please scan the QRCode within the WeChat to pay scanner',
-      imageUrl: 'https://ns.clubmed.com/it/2018/be/payment/wechat.png',
-      expiredMessage: 'Transaction expired',
-    },
+    imageUrl: wechatScanUrl,
+    imageAlt: 'Scanning the QR code on the screen with WeChat on a phone',
+    qrCodeLabel: 'WeChat Pay QR code',
+    expiredMessage: 'Transaction expired',
   },
   donation: {
     heading: 'Make a donation',
@@ -209,9 +211,20 @@ export const defaultContent: Content = {
       "Would you like to make a donation to support the Foundation's projects for education and nature conservation around Club Med Villages?",
     popinFiscalInfo:
       'Your donation is tax deductible. You will receive a tax receipt after your donation.',
-    acceptCGU: 'I accept the donation terms and conditions',
-    donationTerms: 'donation terms and conditions',
-    linkDonationTerms: '',
+    otherAmount: 'Other amount',
+    otherAmountPlaceholder: 'Enter an amount',
+    terms: 'I accept the [terms and conditions]() of my donation',
+    confirm: 'Confirm',
+    remove: 'Remove -{amount}',
+    infoLabel: 'Information about donation',
+    closeLabel: 'Close',
+    validation: {
+      mustAccept: 'Please accept the terms and conditions of your donation',
+    },
+    errors: {
+      noAmount: 'Select an amount',
+      invalidAmount: 'Enter a valid amount',
+    },
   },
   paymentWidget: {
     heading: 'Payment details',
@@ -220,5 +233,37 @@ export const defaultContent: Content = {
     label: 'Pay',
     pay: 'Pay {amount} now',
     redirect: 'Go to our payment partner',
+    continue: 'Continue',
   },
+  errors: {
+    title: 'Unable to display the payment form',
+    retry: 'Try again',
+    default: 'An error occurred, please try again later.',
+  },
+};
+
+export const DEFAULT_CAPS_THEME: CapsTheme = 'legacy';
+
+const legacyContent: Content = mergeFromPattern(defaultContent, {
+  paymentProviders: { heading: 'Which payment method would you like to use?' },
+  paymentSchedule: {
+    heading: 'Choose your payment schedule',
+    full: { description: 'I pay today the full amount of' },
+    deposit: {
+      description:
+        'I pay today, at no charge, a deposit of {deposit} and at the latest on {deadline} the balance of {balance}',
+    },
+  },
+  cgv: { heading: 'Terms and conditions' },
+  donation: { terms: 'I accept the [donation terms and conditions]()' },
+  freeDeposit: {
+    totalRemaining: 'Total remaining to pay',
+    before: 'before',
+    payNowLabel: 'I pay now',
+  },
+});
+
+export const contentByTheme: Record<CapsTheme, Content> = {
+  current: defaultContent,
+  legacy: legacyContent,
 };

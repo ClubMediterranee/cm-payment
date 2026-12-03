@@ -132,6 +132,72 @@ describe('PaymentConfigService', () => {
     });
   });
 
+  describe('getContent', () => {
+    it('should nest the locale values by key and fall back to en-US', async () => {
+      vi.spyOn(paymentConfigRepository, 'getContents').mockResolvedValue([
+        { key: 'cgv.heading', type: 'string', values: { 'en-US': 'Terms', 'fr-FR': 'CGV' } },
+        { key: 'cgv.terms', type: 'string', values: { 'en-US': 'I accept' } },
+        { key: 'submit.label', type: 'string', values: {} },
+      ]);
+
+      const result = await service.getContent('fr-FR');
+
+      expect(paymentConfigRepository.getContents).toHaveBeenCalledWith(['fr-FR', 'en-US']);
+      expect(result).toEqual({ cgv: { heading: 'CGV', terms: 'I accept' } });
+    });
+
+    it('should parse the values according to their type', async () => {
+      vi.spyOn(paymentConfigRepository, 'getContents').mockResolvedValue([
+        { key: 'flags.enabled', type: 'boolean', values: { 'fr-FR': 'true' } },
+        { key: 'limits.max', type: 'number', values: { 'fr-FR': '42' } },
+      ]);
+
+      const result = await service.getContent('fr-FR');
+
+      expect(result).toEqual({ flags: { enabled: true }, limits: { max: 42 } });
+    });
+
+    it('should return an empty object when there is no content', async () => {
+      vi.spyOn(paymentConfigRepository, 'getContents').mockResolvedValue([]);
+
+      const result = await service.getContent('fr-FR');
+
+      expect(result).toEqual({});
+    });
+  });
+
+  describe('getErrorMessage', () => {
+    const mockContents = () =>
+      vi.spyOn(paymentConfigRepository, 'getContents').mockResolvedValue([
+        {
+          key: 'errors.codes.INVALID_AMOUNT',
+          type: 'string',
+          values: { 'en-US': 'Wrong amount', 'fr-FR': 'Montant incorrect' },
+        },
+        { key: 'errors.default', type: 'string', values: { 'en-US': 'Something went wrong' } },
+      ]);
+
+    it('should return the wording of the code in the locale', async () => {
+      mockContents();
+
+      expect(await service.getErrorMessage('fr-FR', 'INVALID_AMOUNT')).toBe('Montant incorrect');
+    });
+
+    it('should fall back on the default wording for an unknown code', async () => {
+      mockContents();
+
+      expect(await service.getErrorMessage('fr-FR', 'NEW_CODE')).toBe('Something went wrong');
+    });
+
+    it('should still answer when the content is unavailable', async () => {
+      vi.spyOn(paymentConfigRepository, 'getContents').mockRejectedValue(new Error('down'));
+
+      expect(await service.getErrorMessage('fr-FR', 'INVALID_AMOUNT')).toBe(
+        'An error occurred, please try again later.',
+      );
+    });
+  });
+
   describe('getPaymentProvidersConfig', () => {
     it('returns all providers and exposes allowed_actions from the resolved variant', async () => {
       const providers = [
@@ -158,26 +224,29 @@ describe('PaymentConfigService', () => {
       expect('is_active' in result.MCYBERSOURCE).toBe(false);
     });
 
-    it('exposes the logos of the provider and defaults to none', async () => {
+    it('exposes the logos of the resolved variant and defaults to none', async () => {
       const providers = [
         {
           id: 'MHIPAY',
           default_display_type: 'hosted_field',
-          logos: ['Visa', 'Mastercard'],
-          variants: [{ locale: null, allowed_actions: [], settings: [], validation: {} }],
+          variants: [
+            { locale: null, allowed_actions: [], logos: ['Visa'], settings: [], validation: {} },
+            { locale: 'fr-FR', allowed_actions: [], logos: ['CB'], settings: [], validation: {} },
+          ],
         },
         {
           id: 'MUPLIFT',
           default_display_type: 'third_party_iframe',
-          logos: null,
-          variants: [{ locale: null, allowed_actions: [], settings: [], validation: {} }],
+          variants: [
+            { locale: null, allowed_actions: [], logos: [], settings: [], validation: {} },
+          ],
         },
       ] as never;
       vi.spyOn(paymentConfigRepository, 'getProviders').mockResolvedValue(providers);
 
       const result = await service.getPaymentProvidersConfig({ locale: 'fr-FR' });
 
-      expect(result.MHIPAY.logos).toEqual(['Visa', 'Mastercard']);
+      expect(result.MHIPAY.logos).toEqual(['CB']);
       expect(result.MUPLIFT.logos).toEqual([]);
     });
 

@@ -36,7 +36,7 @@ function RemoteCapsForm({
           content={content as CapsPaymentFormProps['content']}
           onEvent={(event) => {
             if (event.name === 'error') {
-              setErrorMessage(event.data.code === 'FLOW_ERROR' ? event.data.message : undefined);
+              setErrorMessage(event.data.message);
             }
             onEvent?.(event);
           }}

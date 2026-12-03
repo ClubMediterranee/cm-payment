@@ -12,7 +12,7 @@ import {
 } from 'react';
 
 import { resolveCapsUrl } from '../shared/env';
-import { errorEvent } from '../shared/events';
+import { embedErrorEvent } from '../shared/events';
 import type { CapsEmbedError, CapsFormProps, CapsRemoteFormProps } from '../shared/types';
 import { type CapsRemoteModule, loadCapsRemoteForm, toCapsEmbedError } from './loader';
 import { getCapsFormSlots, getServerCapsFormSlots, subscribeCapsFormSlots } from './slots';
@@ -28,7 +28,7 @@ function createRemoteForm(
 ): ComponentType<CapsRemoteFormProps> {
   // Rendered by the host React when the bridge fails; the remote uses its own fallback.
   const BridgeErrorFallback = ({ error }: { error: Error }) => {
-    useEffect(() => onError({ code: 'FLOW_ERROR', message: error.message }), [error]);
+    useEffect(() => onError({ code: 'REMOTE_LOAD_FAILED', message: error.message }), [error]);
     return null;
   };
 
@@ -55,7 +55,7 @@ export function CapsFormWebComponent(props: CapsFormProps) {
   const onEventRef = useRef(props.onEvent);
   onEventRef.current = props.onEvent;
   const reportError = useCallback(
-    (error: CapsEmbedError) => onEventRef.current?.(errorEvent(error)),
+    (error: CapsEmbedError) => onEventRef.current?.(embedErrorEvent(error)),
     [],
   );
 

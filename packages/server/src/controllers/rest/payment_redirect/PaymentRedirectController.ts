@@ -3,6 +3,8 @@ import { BodyParams, Context, PathParams, QueryParams } from '@tsed/platform-par
 import { PlatformViews } from '@tsed/platform-views';
 import { Get, Hidden, Post, Returns, Summary } from '@tsed/schema';
 
+import { ReturnsCapsError } from '../../../errors/ReturnsCapsError.js';
+import { IssuerType } from '../../../decorators/IssuerType.js';
 import { Locale } from '../../../decorators/Locale.js';
 import { AllowedOriginsService } from '../../../services/embed/AllowedOriginsService.js';
 import {
@@ -10,8 +12,10 @@ import {
   PaymentRedirectRequestBody,
   PaymentRedirectRequestResult,
 } from '../../../services/payment_redirect/models.js';
+import { OidcIssuerTypes } from '../../../services/payment_config/types.js';
 import { PaymentRedirectService } from '../../../services/payment_redirect/PaymentRedirectService.js';
 
+@ReturnsCapsError()
 @Controller('/payment_redirect')
 export class PaymentRedirectController {
   @Inject()
@@ -29,8 +33,9 @@ export class PaymentRedirectController {
   async create(
     @BodyParams() body: PaymentRedirectRequestBody,
     @Locale() locale: string,
+    @IssuerType() issuerType: OidcIssuerTypes,
   ): Promise<PaymentRedirectRequestResult> {
-    return this.paymentRedirectService.createPaymentRedirect(body, { locale });
+    return this.paymentRedirectService.createPaymentRedirect(body, { locale, issuerType });
   }
 
   @Get('/:paymentId')
