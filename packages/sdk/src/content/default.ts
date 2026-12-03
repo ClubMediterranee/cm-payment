@@ -115,7 +115,7 @@ export const defaultContent: Content = {
     hints: {
       cardHolder: 'As written on the card',
       cardNumber: '16 digits',
-      expiryDate: 'YYYY / MM',
+      expiryDate: 'Year / Month',
       cvc: '3 or 4 digits',
     },
     validation: {

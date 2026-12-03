@@ -49,6 +49,8 @@
   "creditCardForm.fullName": "שם בעל הכרטיס",
   "creditCardForm.cardNumber": "מספר כרטיס",
   "creditCardForm.expiryDate": "תאריך תוקף",
+  "creditCardForm.placeholders.expiryDate": "YYYY / MM",
+  "creditCardForm.hints.expiryDate": "שנה / חודש",
   "creditCardForm.cvc": "קוד אבטחה",
   "creditCardForm.validation.expiryDate": "יש להזין תאריך תוקף",
   "creditCardForm.validation.expired": "תוקף הכרטיס פג",

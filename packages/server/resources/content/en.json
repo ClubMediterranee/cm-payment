@@ -49,6 +49,8 @@
   "creditCardForm.fullName": "Cardholder name",
   "creditCardForm.cardNumber": "Card number",
   "creditCardForm.expiryDate": "Expiry date",
+  "creditCardForm.placeholders.expiryDate": "YYYY / MM",
+  "creditCardForm.hints.expiryDate": "Year / Month",
   "creditCardForm.cvc": "Security code",
   "creditCardForm.validation.expiryDate": "Expiry date is required",
   "creditCardForm.validation.expired": "Card is expired",

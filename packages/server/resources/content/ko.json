@@ -49,6 +49,8 @@
   "creditCardForm.fullName": "카드 소유자 이름",
   "creditCardForm.cardNumber": "카드 번호",
   "creditCardForm.expiryDate": "유효 기간",
+  "creditCardForm.placeholders.expiryDate": "YYYY / MM",
+  "creditCardForm.hints.expiryDate": "연도 / 월",
   "creditCardForm.cvc": "보안 코드",
   "creditCardForm.validation.expiryDate": "유효 기간을 입력해야 합니다",
   "creditCardForm.validation.expired": "카드가 만료되었습니다",

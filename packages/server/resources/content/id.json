@@ -49,6 +49,8 @@
   "creditCardForm.fullName": "Nama pemegang kartu",
   "creditCardForm.cardNumber": "Nomor kartu",
   "creditCardForm.expiryDate": "Tanggal kedaluwarsa",
+  "creditCardForm.placeholders.expiryDate": "YYYY / MM",
+  "creditCardForm.hints.expiryDate": "Tahun / Bulan",
   "creditCardForm.cvc": "Kode keamanan",
   "creditCardForm.validation.expiryDate": "Tanggal kedaluwarsa wajib diisi",
   "creditCardForm.validation.expired": "Kartu sudah kedaluwarsa",

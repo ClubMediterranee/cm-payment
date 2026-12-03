@@ -49,6 +49,8 @@
   "creditCardForm.fullName": "Kart sahibinin adı",
   "creditCardForm.cardNumber": "Kart numarası",
   "creditCardForm.expiryDate": "Son kullanma tarihi",
+  "creditCardForm.placeholders.expiryDate": "YYYY / MM",
+  "creditCardForm.hints.expiryDate": "Yıl / Ay",
   "creditCardForm.cvc": "Güvenlik kodu",
   "creditCardForm.validation.expiryDate": "Son kullanma tarihi zorunludur",
   "creditCardForm.validation.expired": "Kartın süresi dolmuş",

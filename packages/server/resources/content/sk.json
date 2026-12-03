@@ -49,6 +49,8 @@
   "creditCardForm.fullName": "Meno držiteľa karty",
   "creditCardForm.cardNumber": "Číslo karty",
   "creditCardForm.expiryDate": "Dátum platnosti",
+  "creditCardForm.placeholders.expiryDate": "YYYY / MM",
+  "creditCardForm.hints.expiryDate": "Rok / Mesiac",
   "creditCardForm.cvc": "Bezpečnostný kód",
   "creditCardForm.validation.expiryDate": "Dátum platnosti je povinný",
   "creditCardForm.validation.expired": "Platnosť karty vypršala",

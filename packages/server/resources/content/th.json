@@ -49,6 +49,8 @@
   "creditCardForm.fullName": "ชื่อผู้ถือบัตร",
   "creditCardForm.cardNumber": "หมายเลขบัตร",
   "creditCardForm.expiryDate": "วันหมดอายุ",
+  "creditCardForm.placeholders.expiryDate": "YYYY / MM",
+  "creditCardForm.hints.expiryDate": "ปี / เดือน",
   "creditCardForm.cvc": "รหัสความปลอดภัย",
   "creditCardForm.validation.expiryDate": "กรุณากรอกวันหมดอายุ",
   "creditCardForm.validation.expired": "บัตรหมดอายุแล้ว",

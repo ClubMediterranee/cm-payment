@@ -49,6 +49,8 @@
   "creditCardForm.fullName": "持卡人姓名",
   "creditCardForm.cardNumber": "卡號",
   "creditCardForm.expiryDate": "有效期限",
+  "creditCardForm.placeholders.expiryDate": "YYYY / MM",
+  "creditCardForm.hints.expiryDate": "年 / 月",
   "creditCardForm.cvc": "安全碼",
   "creditCardForm.validation.expiryDate": "有效期限為必填欄位",
   "creditCardForm.validation.expired": "信用卡已過期",

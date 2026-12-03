@@ -49,6 +49,8 @@
   "creditCardForm.fullName": "Nombre del titular de la tarjeta",
   "creditCardForm.cardNumber": "Número de tarjeta",
   "creditCardForm.expiryDate": "Fecha de caducidad",
+  "creditCardForm.placeholders.expiryDate": "YYYY / MM",
+  "creditCardForm.hints.expiryDate": "Año / Mes",
   "creditCardForm.cvc": "Código de seguridad",
   "creditCardForm.validation.expiryDate": "La fecha de caducidad es obligatoria",
   "creditCardForm.validation.expired": "La tarjeta ha caducado",
