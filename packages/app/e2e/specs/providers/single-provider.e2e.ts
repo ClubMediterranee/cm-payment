@@ -1,10 +1,10 @@
-import { PROVIDERS, providersByIssuer, route } from '../../data/api';
+import { GM_PROVIDERS, providersByIssuer, route } from '../../data/api';
 import { expect, test } from '../../fixtures';
 import { chooseSchedule, openPayment } from '../../support/app';
 
 test.describe('Single provider', () => {
   test('a single provider is selected without a choice', async ({ page, api }) => {
-    api.use(route.providers(providersByIssuer([PROVIDERS.alipay])));
+    api.use(route.providers(providersByIssuer({ gm: [GM_PROVIDERS.alipay] })));
     await openPayment(page);
     await chooseSchedule(page, 'Pay in full today');
 

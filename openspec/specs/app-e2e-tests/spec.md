@@ -79,13 +79,13 @@ The E2E suite SHALL cover each way to pay from the web app up to the redirect to
 
 #### Scenario: Sellers
 
-- **WHEN** a GO or PARTNERS seller pays
-- **THEN** the seller parameters of the URL, or the PARTNERS `salesman_id` claim, are forwarded to the payment
+- **WHEN** a GO or PARTNERS seller pays with a provider of the seller catalogue
+- **THEN** the contact choice is made and the seller parameters of the URL, or the PARTNERS `salesman_id` claim, are forwarded to the payment with the `template_id`
 
 #### Scenario: Providers per issuer
 
-- **WHEN** the server returns the providers eligible for the issuer
-- **THEN** GM never sees manual providers, GO and PARTNERS do; a single provider needs no choice; no provider leaves no way to pay
+- **WHEN** the server returns the providers configured for the issuer
+- **THEN** GM sees its catalogue (PayPal included, never a manual provider, no contact choice), GO and PARTNERS see the seller catalogue (manual providers included, never PayPal, with the contact choice); a single provider needs no choice; no provider leaves no way to pay
 
 #### Scenario: Legacy theme
 
@@ -216,3 +216,19 @@ a GitLab CI job of the `test` stage that publishes the HTML report, the JUnit re
 
 - **WHEN** the `build` workflow runs
 - **THEN** the `e2e` job runs the suite with retries and `forbidOnly`, and keeps `packages/app/e2e-results/` as artifacts
+
+### Requirement: Scenarios follow the issuer profiles
+
+The E2E suite SHALL organise its payment scenarios by issuer profile (GM, sellers GO and PARTNERS) and give each
+profile the provider catalogue of its configuration: PayPal and the other redirect providers for GM, providers
+requiring a contact choice for sellers.
+
+#### Scenario: GM journeys
+
+- **WHEN** a GM payment journey is tested (`e2e/specs/gm/`)
+- **THEN** it uses the GM catalogue, may pay with PayPal and never shows the contact choice
+
+#### Scenario: Seller journeys
+
+- **WHEN** a GO or PARTNERS payment journey is tested (`e2e/specs/seller/`)
+- **THEN** it uses the seller catalogue, never offers PayPal and goes through the contact choice, whose `template_id` is sent with the payment

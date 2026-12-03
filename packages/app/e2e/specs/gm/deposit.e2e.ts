@@ -14,7 +14,7 @@ test.describe('Deposit and balance', () => {
     await expect.poll(() => pspNavigations.length).toBe(1);
     expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
       amount: '500',
-      provider_id: 'PAYPAL',
+      provider_id: 'MHIPAYPP',
     });
   });
 });

@@ -26,15 +26,17 @@ test.describe('WeChat Pay', () => {
   test.beforeEach(({ api }) => {
     api.use(
       route.providers(
-        providersByIssuer([
-          redirectProvider('M99BILLW', 'Pay with WeChat', {
-            category_payment_method: 'Wallet',
-            configuration: {
-              display_type: 'custom',
-              settings: { qr_timeout_seconds: 300, poll_interval_seconds: 1 },
-            },
-          } as never),
-        ]),
+        providersByIssuer({
+          gm: [
+            redirectProvider('M99BILLW', 'Pay with WeChat', {
+              category_payment_method: 'Wallet',
+              configuration: {
+                display_type: 'custom',
+                settings: { qr_timeout_seconds: 300, poll_interval_seconds: 1 },
+              },
+            } as never),
+          ],
+        }),
       ),
       route.redirect(
         reply({

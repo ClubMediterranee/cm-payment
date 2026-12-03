@@ -31,11 +31,13 @@ test.describe('HiPay PayPal button', () => {
     api.use(
       route.config(reply(paymentConfig('current', { is_paypal_button_enabled: true }))),
       route.providers(
-        providersByIssuer([
-          redirectProvider('MHIPAYPP', 'Pay with PayPal', {
-            configuration: { display_type: 'redirect', settings: { script_url: HIPAY_SDK } },
-          } as never),
-        ]),
+        providersByIssuer({
+          gm: [
+            redirectProvider('MHIPAYPP', 'Pay with PayPal', {
+              configuration: { display_type: 'redirect', settings: { script_url: HIPAY_SDK } },
+            } as never),
+          ],
+        }),
       ),
     );
   });

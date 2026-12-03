@@ -1,7 +1,7 @@
 import {
   CARD_INSTALLMENTS,
   cardProvider,
-  PROVIDERS,
+  GM_PROVIDERS,
   providersByIssuer,
   route,
 } from '../../data/api';
@@ -13,10 +13,9 @@ test.describe('Card installments', () => {
   test.beforeEach(({ api }) => {
     api.use(
       route.providers(
-        providersByIssuer([
-          cardProvider({ payment_conditions: CARD_INSTALLMENTS }),
-          PROVIDERS.paypal,
-        ]),
+        providersByIssuer({
+          gm: [cardProvider({ payment_conditions: CARD_INSTALLMENTS }), GM_PROVIDERS.paypal],
+        }),
       ),
     );
   });

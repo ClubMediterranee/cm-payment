@@ -1,4 +1,10 @@
-import { cardProvider, paymentConfig, PROVIDERS, providersByIssuer, route } from '../../data/api';
+import {
+  cardProvider,
+  paymentConfig,
+  GM_PROVIDERS,
+  providersByIssuer,
+  route,
+} from '../../data/api';
 import { expect, test } from '../../fixtures';
 import { reply } from '../../mocks/api';
 import { chooseSchedule, openPayment, payWithPaypal } from '../../support/app';
@@ -26,10 +32,12 @@ test.describe('Comments', () => {
   test('a provider requiring comments shows them without the feature', async ({ page, api }) => {
     api.use(
       route.providers(
-        providersByIssuer([
-          cardProvider({ configuration: { settings: { requires_comments: true } } }),
-          PROVIDERS.paypal,
-        ]),
+        providersByIssuer({
+          gm: [
+            cardProvider({ configuration: { settings: { requires_comments: true } } }),
+            GM_PROVIDERS.paypal,
+          ],
+        }),
       ),
     );
     await openPayment(page);

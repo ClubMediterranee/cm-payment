@@ -1,4 +1,10 @@
-import { oneyProvider, paymentConfig, PROVIDERS, providersByIssuer, route } from '../../data/api';
+import {
+  oneyProvider,
+  paymentConfig,
+  GM_PROVIDERS,
+  providersByIssuer,
+  route,
+} from '../../data/api';
 import { expect, test } from '../../fixtures';
 import { reply } from '../../mocks/api';
 import { chooseBnpl, chooseSchedule, openPayment, payWithPaypal } from '../../support/app';
@@ -67,7 +73,7 @@ test.describe('Donation', () => {
   });
 
   test('is removed when paying with a buy now, pay later provider', async ({ page, api }) => {
-    api.use(route.providers(providersByIssuer([PROVIDERS.paypal], [oneyProvider()])));
+    api.use(route.providers(providersByIssuer({ gm: [GM_PROVIDERS.paypal] }, [oneyProvider()])));
     await openPayment(page, { params: { action: 'PAYMENT_RESA' } });
 
     await expect(donationSwitch(page)).toBeVisible();

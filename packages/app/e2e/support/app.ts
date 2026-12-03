@@ -118,12 +118,33 @@ export const acceptTerms = (page: Page) =>
     { box: true },
   );
 
-/** Picks PayPal, accepts the terms and submits the payment form. */
+/** GM only (PayPal is not offered to sellers): picks PayPal, accepts the terms and submits the payment form. */
 export const payWithPaypal = (page: Page) =>
   test.step(
     'pay with PayPal',
     async () => {
       await chooseProvider(page, 'Pay with PayPal');
+      await acceptTerms(page);
+      await submitButton(page).click();
+    },
+    { box: true },
+  );
+
+/** The contact choices of a seller: how the customer receives the payment link. */
+export type SellerContact = 'By Email' | 'By SMS' | 'By Phone';
+
+/**
+ * Seller payment (GO, PARTNERS): picks a provider of the seller catalogue, checks the contact choice it requires is
+ * shown, picks the contact (email by default), accepts the terms and submits the payment form.
+ */
+export const payAsSeller = (page: Page, provider: string, contact: SellerContact = 'By Email') =>
+  test.step(
+    `send the payment link "${provider}" ${contact.toLowerCase()}`,
+    async () => {
+      await chooseProvider(page, provider);
+      await expect(page.getByRole('radio', { name: 'By Email' })).toBeVisible();
+      if (contact !== 'By Email') await page.getByText(contact, { exact: true }).click();
+      await expect(page.getByRole('radio', { name: contact })).toBeChecked();
       await acceptTerms(page);
       await submitButton(page).click();
     },

@@ -76,10 +76,36 @@ export const oneyProvider = (maxAmount = 600000): BnplProvider =>
     },
   }) as BnplProvider;
 
-export const PROVIDERS = {
-  paypal: redirectProvider('PAYPAL', 'Pay with PayPal'),
-  alipay: redirectProvider('ALIPAY', 'Pay with Alipay'),
-  transfer: manualProvider('TRANSFER', 'Pay by bank transfer'),
+/**
+ * A pay-by-link provider of the sellers (VoxPay family, `EVOXPAY*`): the CMS configures it with
+ * `requires_contact_choice: ['GO', 'PARTNERS']`, so the seller chooses how the customer receives the payment link.
+ */
+export const sellerProvider = (
+  id: string,
+  description: string,
+  category: 'CreditCard' | 'BankTransfer',
+): Provider =>
+  redirectProvider(id, description, {
+    category_payment_method: category,
+    configuration: { display_type: 'redirect', settings: {}, requires_contact_choice: true },
+  } as Partial<Provider>);
+
+/**
+ * The catalogue of the GM (Club Med customer): e-commerce providers paid on the PSP page (HiPay PayPal, Alipay), never
+ * a contact choice. PayPal is a GM-only payment method.
+ */
+export const GM_PROVIDERS = {
+  paypal: redirectProvider('MHIPAYPP', 'Pay with PayPal'),
+  alipay: redirectProvider('EALIPAY', 'Pay with Alipay'),
+};
+
+/**
+ * The catalogue of the sellers (GO, PARTNERS): pay-by-link providers (VoxPay card and SEPA transfer), each requiring
+ * the contact choice. No PayPal.
+ */
+export const SELLER_PROVIDERS = {
+  card: sellerProvider('EVOXPAY', 'Send a card payment link', 'CreditCard'),
+  transfer: sellerProvider('EVOXPAYSCT', 'Send a bank transfer link', 'BankTransfer'),
 };
 
 export const SCHEDULES = {
@@ -268,26 +294,32 @@ export const route = {
   }),
 };
 
+/** The providers configured for each profile; a spec overrides only the profile it opens. */
+export type ProvidersByProfile = { gm?: Provider[]; seller?: Provider[] };
+
 /**
- * Emulates the server rule of `PaymentProvidersService`: the eligible providers depend on the `x-issuer-type`
- * header, manual ones (bank transfer…) being for sellers only.
+ * Emulates `PaymentProvidersService`: the catalogue depends on the issuer of the `x-issuer-type` header (GM, or a
+ * seller: GO, PARTNERS), and manual providers (bank transfer at the agency…) are never offered to the GM.
  */
 export const providersByIssuer =
   (
-    providers: Provider[] = Object.values(PROVIDERS),
+    {
+      gm = Object.values(GM_PROVIDERS),
+      seller = Object.values(SELLER_PROVIDERS),
+    }: ProvidersByProfile = {},
     bnpl: BnplProvider[] = [],
   ): ((request: Request) => MockReply<ProvidersResponse>) =>
   (request) => {
-    const isSeller = request.headers()['x-issuer-type'] !== 'GM';
+    const isGm = (request.headers()['x-issuer-type'] ?? 'GM') === 'GM';
     return reply({
-      payment_providers: providers.filter(
-        (provider) => isSeller || provider.connection_type !== 'Manual',
-      ),
+      payment_providers: isGm
+        ? gm.filter((provider) => provider.connection_type !== 'Manual')
+        : seller,
       buy_now_pay_later_providers: bnpl,
     });
   };
 
-/** A booking (or proposal) payable in full or with a deposit, by PayPal or Alipay (plus bank transfer for sellers). */
+/** A booking (or proposal) payable in full or with a deposit, from the catalogue of the issuer's profile. */
 export const defaultRoutes = (): ApiRoute[] => [
   route.config(reply(paymentConfig('current'))),
   route.content(reply({})),

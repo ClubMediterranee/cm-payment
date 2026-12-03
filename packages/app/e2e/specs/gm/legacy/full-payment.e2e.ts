@@ -26,7 +26,7 @@ test.describe('Payment (legacy theme)', () => {
     expect(pspNavigations[0].url.toString()).toBe(PSP_URL);
     expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
       amount: '2000',
-      provider_id: 'PAYPAL',
+      provider_id: 'MHIPAYPP',
     });
   });
 });

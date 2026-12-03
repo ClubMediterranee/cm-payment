@@ -1,4 +1,4 @@
-import { BOOKING_ID, cardProvider, PROVIDERS, providersByIssuer, route } from '../../data/api';
+import { BOOKING_ID, cardProvider, GM_PROVIDERS, providersByIssuer, route } from '../../data/api';
 import { expect, test } from '../../fixtures';
 import { acceptTerms, chooseSchedule, openPayment, submitButton } from '../../support/app';
 
@@ -7,7 +7,9 @@ test.describe('Billing address', () => {
   test.beforeEach(({ api }) => {
     api.use(
       route.providers(
-        providersByIssuer([cardProvider({ billing_address_form: true }), PROVIDERS.paypal]),
+        providersByIssuer({
+          gm: [cardProvider({ billing_address_form: true }), GM_PROVIDERS.paypal],
+        }),
       ),
     );
   });

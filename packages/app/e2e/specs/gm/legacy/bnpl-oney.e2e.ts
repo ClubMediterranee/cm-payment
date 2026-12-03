@@ -1,7 +1,7 @@
 import {
   oneyProvider,
   paymentConfig,
-  PROVIDERS,
+  GM_PROVIDERS,
   providersByIssuer,
   route,
 } from '../../../data/api';
@@ -16,7 +16,7 @@ test.describe('Payment (legacy theme)', () => {
 
   test('simulates the Oney instalments', async ({ page, api }) => {
     api.use(
-      route.providers(providersByIssuer([PROVIDERS.paypal], [oneyProvider()])),
+      route.providers(providersByIssuer({ gm: [GM_PROVIDERS.paypal] }, [oneyProvider()])),
       route.simulation(
         reply({
           cost: 1234,

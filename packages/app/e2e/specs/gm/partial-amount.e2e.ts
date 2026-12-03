@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { BOOKING_ID, PROVIDERS, providersByIssuer, route } from '../../data/api';
+import { BOOKING_ID, GM_PROVIDERS, providersByIssuer, route } from '../../data/api';
 import { expect, test } from '../../fixtures';
 import { reply } from '../../mocks/api';
 import { acceptTerms, openPayment, submitButton } from '../../support/app';
@@ -11,7 +11,7 @@ test.describe('PAYMENT_PARTIAL: free amount', () => {
       route.action(reply({ action: 'PAYMENT_PARTIAL' })),
       route.schedules(reply([{ amount: 1500, deadline: '20271031', currency: 'EUR' }])),
       route.overpayment(reply({ amount: 300 })),
-      route.providers(providersByIssuer([PROVIDERS.paypal])),
+      route.providers(providersByIssuer({ gm: [GM_PROVIDERS.paypal] })),
     );
   });
 

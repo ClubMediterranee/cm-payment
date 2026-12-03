@@ -1,4 +1,4 @@
-import { oneyProvider, PROVIDERS, providersByIssuer, route } from '../../data/api';
+import { oneyProvider, GM_PROVIDERS, providersByIssuer, route } from '../../data/api';
 import { expect, test } from '../../fixtures';
 import { acceptTerms, chooseBnpl, openPayment, submitButton } from '../../support/app';
 
@@ -8,7 +8,7 @@ test.describe('Buy now, pay later', () => {
     api,
     pspNavigations,
   }) => {
-    api.use(route.providers(providersByIssuer([PROVIDERS.paypal], [oneyProvider()])));
+    api.use(route.providers(providersByIssuer({ gm: [GM_PROVIDERS.paypal] }, [oneyProvider()])));
     await openPayment(page);
 
     await chooseBnpl(page, 'Oney');
@@ -24,7 +24,9 @@ test.describe('Buy now, pay later', () => {
   });
 
   test('hides Oney above its maximum amount', async ({ page, api }) => {
-    api.use(route.providers(providersByIssuer([PROVIDERS.paypal], [oneyProvider(1000)])));
+    api.use(
+      route.providers(providersByIssuer({ gm: [GM_PROVIDERS.paypal] }, [oneyProvider(1000)])),
+    );
     await openPayment(page);
 
     await expect(page.getByText('Pay in full today')).toBeVisible();

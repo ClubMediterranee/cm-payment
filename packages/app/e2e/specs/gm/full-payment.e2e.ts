@@ -24,7 +24,7 @@ test.describe('Payment in full', () => {
       type: 'booking',
       id: BOOKING_ID,
       customer_id: '123456789',
-      provider_id: 'PAYPAL',
+      provider_id: 'MHIPAYPP',
       amount: '2000',
       currency: 'EUR',
       action: 'PAYMENT_OPTION',

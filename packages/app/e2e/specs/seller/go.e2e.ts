@@ -1,14 +1,8 @@
 import { expect, test } from '../../fixtures';
-import {
-  acceptTerms,
-  chooseProvider,
-  chooseSchedule,
-  openPayment,
-  submitButton,
-} from '../../support/app';
+import { chooseSchedule, openPayment, payAsSeller } from '../../support/app';
 
 test.describe('GO seller', () => {
-  test('GO: forwards the seller parameters to the payment', async ({
+  test('forwards the seller parameters and the contact choice to the payment', async ({
     page,
     api,
     pspNavigations,
@@ -23,15 +17,13 @@ test.describe('GO seller', () => {
     await openPayment(page, { issuer: 'go', params: seller });
 
     await chooseSchedule(page, 'Pay in full today');
-    await chooseProvider(page, 'Pay by bank transfer');
-    await acceptTerms(page);
-    await submitButton(page).click();
+    await payAsSeller(page, 'Send a bank transfer link');
 
     await expect.poll(() => pspNavigations.length).toBe(1);
     expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
       customer_id: '987654321',
-      provider_id: 'TRANSFER',
-      connection_type: 'Manual',
+      provider_id: 'EVOXPAYSCT',
+      template_id: '6',
       ...seller,
     });
   });

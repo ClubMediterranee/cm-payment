@@ -1,19 +1,18 @@
-import { cardProvider, paymentConfig, providersByIssuer, route } from '../../../data/api';
+import { paymentConfig, route } from '../../../data/api';
 import { expect, test } from '../../../fixtures';
 import { reply } from '../../../mocks/api';
 import { acceptTerms, openPayment, submitButton } from '../../../support/app';
 
-test.describe('Payment options (legacy theme)', () => {
+test.describe('Seller: contact choice (legacy theme)', () => {
   test.beforeEach(({ api }) => {
     api.use(route.config(reply(paymentConfig('legacy'))));
   });
 
-  test('GO seller: sends the payment link by SMS', async ({ page, api, pspNavigations }) => {
-    api.use(
-      route.providers(
-        providersByIssuer([cardProvider({ configuration: { requires_contact_choice: true } })]),
-      ),
-    );
+  test('GO: sends the payment link of the preselected provider by SMS', async ({
+    page,
+    api,
+    pspNavigations,
+  }) => {
     await openPayment(page, { issuer: 'go' });
 
     await expect(
@@ -27,6 +26,7 @@ test.describe('Payment options (legacy theme)', () => {
 
     await expect.poll(() => pspNavigations.length).toBe(1);
     expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
+      provider_id: 'EVOXPAY',
       template_id: '4',
       billing_details: { mobile_phone: '+33612345678' },
     });

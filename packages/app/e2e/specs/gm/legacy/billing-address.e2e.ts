@@ -13,7 +13,9 @@ test.describe('Payment options (legacy theme)', () => {
     api,
     pspNavigations,
   }) => {
-    api.use(route.providers(providersByIssuer([cardProvider({ billing_address_form: true })])));
+    api.use(
+      route.providers(providersByIssuer({ gm: [cardProvider({ billing_address_form: true })] })),
+    );
     await openPayment(page);
 
     await expect(page.getByRole('heading', { name: 'Billing address' })).toBeVisible();

@@ -1,4 +1,4 @@
-import { paymentConfig, PROVIDERS, providersByIssuer, route } from '../../../data/api';
+import { paymentConfig, GM_PROVIDERS, providersByIssuer, route } from '../../../data/api';
 import { expect, test } from '../../../fixtures';
 import { reply } from '../../../mocks/api';
 import { acceptTerms, openPayment, submitButton } from '../../../support/app';
@@ -14,7 +14,7 @@ test.describe('Payment options (legacy theme)', () => {
         reply(paymentConfig('legacy', { is_donation_enabled: true, is_comments_enabled: true })),
       ),
       route.action(reply({ action: 'PAYMENT_RESA' })),
-      route.providers(providersByIssuer([PROVIDERS.paypal])),
+      route.providers(providersByIssuer({ gm: [GM_PROVIDERS.paypal] })),
     );
     await openPayment(page, { params: { action: 'PAYMENT_RESA' } });
 

@@ -26,12 +26,14 @@ test.describe('Payment in an iframe', () => {
     );
     api.use(
       route.providers(
-        providersByIssuer([
-          redirectProvider('IFRAMEPSP', 'Pay in the page', {
-            category_payment_method: 'CreditCard',
-            configuration: { display_type: 'iframe', settings: {} },
-          } as never),
-        ]),
+        providersByIssuer({
+          gm: [
+            redirectProvider('IFRAMEPSP', 'Pay in the page', {
+              category_payment_method: 'CreditCard',
+              configuration: { display_type: 'iframe', settings: {} },
+            } as never),
+          ],
+        }),
       ),
       route.redirect(reply(redirectResult({ url: pspIframeUrl }))),
     );
