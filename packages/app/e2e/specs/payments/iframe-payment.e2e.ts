@@ -9,7 +9,7 @@ import { acceptTerms, chooseSchedule, openPayment, submitButton } from '../../su
  * A provider displayed in an iframe (`display_type: iframe`): the PSP page is loaded in the form and answers the app
  * through `postMessage`. The fake PSP page is served on the app origin, the only origin the SDK listens to.
  */
-const PSP_IFRAME_URL = 'http://localhost:4013/__e2e__/psp-iframe';
+const PSP_IFRAME_PATH = '/__e2e__/psp-iframe';
 
 const postFromPsp = (page: Page, message: Record<string, string>) =>
   page
@@ -18,8 +18,9 @@ const postFromPsp = (page: Page, message: Record<string, string>) =>
     .evaluate((_, data) => window.parent.postMessage(data, '*'), message);
 
 test.describe('Payment in an iframe', () => {
-  test.beforeEach(async ({ page, api }) => {
-    await page.route(`${PSP_IFRAME_URL}**`, (route) =>
+  test.beforeEach(async ({ page, api, baseURL }) => {
+    const pspIframeUrl = new URL(PSP_IFRAME_PATH, baseURL).toString();
+    await page.route(`${pspIframeUrl}**`, (route) =>
       route.fulfill({ contentType: 'text/html', body: '<h1>Fake PSP form</h1>' }),
     );
     api.use(
@@ -31,7 +32,7 @@ test.describe('Payment in an iframe', () => {
           } as never),
         ]),
       ),
-      route.redirect(reply(redirectResult({ url: PSP_IFRAME_URL }))),
+      route.redirect(reply(redirectResult({ url: pspIframeUrl }))),
     );
   });
 
