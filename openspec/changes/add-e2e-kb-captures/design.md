@@ -14,7 +14,7 @@ and rules to the drawing.
   running `pnpm test:e2e`, so it neither slows down nor produces captures. `--grep @docs` keeps the docs run short.
 - **Zones measured by the browser.** Each zone is a locator; its page box (scroll included) is stored in percent of the
   full page, so the hot spots stay right whatever the page height. A zone not visible fails the capture.
-- **Stable captures.** JPEG quality 80, full page, animations disabled, caret hidden, focus blurred, mouse parked, and
+- **Stable captures.** JPEG quality 60, full page, animations disabled, caret hidden, focus blurred, mouse parked, and
   every image loaded before the shot; the browser clock is already frozen by the fixtures.
 - **Screen drafts versioned with the tests** (`e2e/docs/screens/<id>.md`, frontmatter only). The builder replaces only
   the drawing blocks (`css screen`, `html view=…`) and refuses a capture whose view or zone the draft does not describe.
@@ -26,6 +26,13 @@ and rules to the drawing.
 - **Node runs the TypeScript builder directly** (type stripping): no new dependency, no YAML parser (views and zones are
   matched by their `- id:` lines).
 
+- **One screen document per family of views, each under 1 MB.** The KB renders a document only up to 1 MB (the
+  screen page and `kb_show_screen` fail above: « The result exceeds the size limit 1 MB »), so the builder refuses a
+  document above 950 KB. The payment page is split into `screen-page-paiement` (GM: schedules, amount, providers, terms),
+  `screen-page-paiement-options` (GM: card installments, Oney, donation, comments), `screen-page-paiement-psp` (GM:
+  PayPal button, iframe, billing address, WeChat), `screen-page-paiement-vendeur` (GO, PARTNERS: payment link and contact), `screen-page-paiement-erreurs`
+  (form, payment, stay, address and login errors) and `screen-page-paiement-ancien-theme` (legacy theme). The published
+  `screen-page-paiement` keeps its id with the GM views, so no document is deleted.
 - **Journeys per issuer profile.** The screens and journeys follow the suite: the GM pays on the PSP page (PayPal,
   Alipay) without contact choice; the seller (GO, PARTNERS) sends a VoxPay payment link and always chooses the contact
   (one view per choice: email, SMS, phone during a call). A capture taken before a helper that does the whole payment
@@ -33,8 +40,8 @@ and rules to the drawing.
 
 ## Risks / Trade-offs
 
-- Base64 captures make the screen documents large (about 1.2 MB for 10 views): within the limit; JPEG quality can drop
-  if a screen grows.
+- Base64 captures make the screen documents large (about 100 KB per view): a family holds 8 views at most; a new view
+  that does not fit goes to a new screen document.
 - Captures show the default English wording: stated in each screen's caveats.
 
 ## Findings
@@ -44,3 +51,14 @@ and rules to the drawing.
   authorized, so the cms-api architecture was written from the server code.
 - On « Formulaire indisponible », the server message shows twice (in the error and under the form): left « à
   confirmer » in the screen caveats.
+- The first `screen-page-paiement` (12 views, 1.6 MB) was accepted by the upload (3.8 MB) but its KB page did not open:
+  the real limit is the 1 MB rendering limit. Split as above (proposal caps !6).
+- The login services are named OIDC GM (the GM) and OIDC GO (GO and PARTNERS), never « IdP »; the OIDC KB project is
+  not documented yet, so it is not linked.
+- A first `-options` with 8 views weighed 1 MB: split into `-options` and `-psp`. The largest screen is now 735 KB.
+- The dry run of a batch removes the cross references line by line: a caveat item citing a batch screen broke, and a
+  list whose items all cited the batch was left empty. Caveats name the neighbour screens in text; the builder drops an
+  emptied top-level list.
+- New findings: an invalid payment URL (`/400?error=invalid_parameters`) shows only « Something went wrong »; with no
+  eligible provider, nothing tells the GM why; in the legacy theme, Alipay takes the PayPal wording. Left « à confirmer »
+  in the screens (no ticket yet).

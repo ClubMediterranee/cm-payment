@@ -15,3 +15,12 @@
 - [x] 3.1 Add the project skill `update-caps-kb`
 - [x] 3.2 Rebase on the E2E suite organised by issuer profile (`specs/gm`, `specs/seller`) and regenerate the captures, the screens and the journeys (GM / vendeur)
 - [x] 3.3 `pnpm test:e2e:docs` and `pnpm test:e2e` pass; `pnpm check`, `pnpm lint`, `pnpm fmt:check` pass
+
+## 4. Split the payment page and complete the coverage
+
+- [x] 4.1 Lighten the captures (JPEG quality 60) and make the builder refuse a document above 950 KB (KB rendering limit 1 MB)
+- [x] 4.2 Split the screen drafts: `screen-page-paiement` (GM), `-options`, `-psp`, `-vendeur`, `-erreurs`, `-ancien-theme`
+- [x] 4.3 Capture the uncovered scenarios: single schedule and provider, no provider, terms not accepted, card installments, Oney, donation, comments, PayPal button, iframe, invalid parameters, login error, GO and PARTNERS seller, legacy theme (GM and seller)
+- [x] 4.4 Update the journeys (view links, OIDC GM / OIDC GO, options) and add the options journey, in proposal caps !6
+- [x] 4.5 Upload the screens to caps !6 (dry run, then for real) and check each KB page opens
+- [x] 4.6 `pnpm test:e2e:docs`, `pnpm test:e2e`, `pnpm check`, `pnpm lint`, `pnpm fmt:check` pass

@@ -137,7 +137,10 @@ for (const screen of screens) {
 const target = `kb://[a-z0-9-]+/(?:${screens.join('|')})\\b`;
 /** A flow mapping item (a transition, possibly wrapped over several lines by oxfmt), then any other line. */
 const crossReference = new RegExp(`^ *- \\{[^}]*${target}[^}]*\\}\n|^.*${target}.*\n`, 'gm');
-const withoutCrossReferences = (markdown: string) => markdown.replace(crossReference, '');
+/** A top-level list left empty (every transition or related document cited the batch) is dropped. */
+const emptyList = /^[a-z][\w-]*:\n(?=[a-z-][\w-]*:|---)/gm;
+const withoutCrossReferences = (markdown: string) =>
+  markdown.replace(crossReference, '').replace(emptyList, '');
 
 if (args.upload) {
   let proposal = args.proposal;
