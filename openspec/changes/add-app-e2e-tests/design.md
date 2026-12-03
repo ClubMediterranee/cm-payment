@@ -97,3 +97,11 @@ current behaviour, or are expected failures, and point here.
 - **IdP errors** (denied authorization, token failure) leave the user on the callback loader with no message.
 - **Provider visibility per issuer** is a server rule (`PaymentProvidersService` + `x-issuer-type`); the SDK does not
   filter. The mock emulates the rule, the scenarios check the header and the rendering.
+- **Billing address errors**: a missing required field shows no message, only a red outline and the focus.
+- **Legacy labels**: the billing address and contact choice inputs of the legacy theme have no associated label
+  (accessible names are the field paths or generated ids).
+- **Donation terms**: the current theme asks for them when confirming the donation, the legacy theme only at submit.
+- **Out of scope**: the card hosted fields (Cybersource, HiPay, Ixopay) and Uplift load the PSP SDK from its servers;
+  they are covered by the SDK unit and Storybook tests, not by this suite.
+- **Fake integrations**: the iframe PSP page is served on the app origin (the only origin the SDK listens to), the
+  HiPay SDK is a stub script, WeChat polls a mocked `/api/v0/payments/{id}/status`.

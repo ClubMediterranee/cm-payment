@@ -118,6 +118,39 @@ test.describe('Confirmation', () => {
     await expect(page.getByRole('heading', { name: 'Your payment has failed' })).toBeVisible();
   });
 
+  test('any status other than OK is shown as failed', async ({ page }) => {
+    await page.goto(confirmationUrl('gm', 'REFUSED_PSP'));
+
+    await expect(page.getByRole('heading', { name: 'Your payment has failed' })).toBeVisible();
+  });
+
+  test('formats the amount in the currency and locale of the payment', async ({ page }) => {
+    await page.goto(
+      `/gm/confirmation?${new URLSearchParams({
+        locale: 'en-GB',
+        payment_status: 'OK',
+        booking_id: BOOKING_ID,
+        payment_amount: '1234.5',
+        payment_currency: 'USD',
+      })}`,
+    );
+
+    await expect(page.getByText('US$1,234.50')).toBeVisible();
+  });
+
+  test('a PARTNERS confirmation requires the login on the GO identity provider', async ({
+    page,
+    idp,
+  }) => {
+    await page.goto(confirmationUrl('partners', 'OK'));
+
+    await expect(
+      page.getByRole('heading', { name: 'Payment confirmation - PARTNERS' }),
+    ).toBeVisible();
+    expect(idp.authorizeRequests).toHaveLength(1);
+    expect(idp.authorizeRequests[0].host).toBe('go-idp.e2e.test');
+  });
+
   test('a seller confirmation requires the seller login', async ({ page, idp }) => {
     await page.goto(confirmationUrl('go', 'OK'));
 

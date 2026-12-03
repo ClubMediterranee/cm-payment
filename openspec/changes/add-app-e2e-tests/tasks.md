@@ -20,6 +20,8 @@
 - [x] 3.4 Providers per issuer (`e2e/specs/providers/*.e2e.ts`: per issuer, single provider, no provider)
 - [x] 3.5 API, stay and CMS errors (`e2e/specs/errors.e2e.ts`)
 - [x] 3.6 Routing, locale and confirmation (`e2e/specs/navigation.e2e.ts`)
+- [x] 3.7 Payment options: billing address, card installments, pay by link, comments, donation, iframe, WeChat, HiPay
+      PayPal button, back from the PSP, legacy options (`e2e/specs/payments/*.e2e.ts`)
 
 ## 4. Tooling and CI
 

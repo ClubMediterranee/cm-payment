@@ -88,6 +88,46 @@ The E2E suite SHALL cover each way to pay from the web app up to the redirect to
 - **WHEN** a GM proposal is paid
 - **THEN** the payment is created for the proposal
 
+### Requirement: Payment options are covered
+
+The E2E suite SHALL cover the optional blocks of the payment form, turned on by the feature flips of
+`/rest/payment_config` or by the settings of the chosen provider, in both themes.
+
+#### Scenario: Billing address
+
+- **WHEN** the chosen provider asks for the billing address
+- **THEN** the fields of the country schema are shown, filled with the main traveler (or prefilled in the legacy theme), required before paying, reloaded on a country change and sent with the payment
+
+#### Scenario: Card installments
+
+- **WHEN** the card provider has several payment conditions
+- **THEN** the card type, then the number of installments, must be chosen and the chosen condition is sent
+
+#### Scenario: Pay by link
+
+- **WHEN** a seller pays with a provider requiring a contact choice
+- **THEN** the link is sent by email (default), SMS or, on a call for a credit card only, by phone, with the customer contact and the call reference
+
+#### Scenario: Comments and donation
+
+- **WHEN** the comments or the donation (booking action `PAYMENT_RESA`) are turned on
+- **THEN** the comment and the confirmed donation, whose terms must be accepted, are sent; the donation is not offered for another action nor with a buy now, pay later provider
+
+#### Scenario: Integration modes
+
+- **WHEN** the provider is displayed in an iframe, is WeChat Pay or is PayPal with the HiPay button turned on
+- **THEN** the PSP form is loaded in the page once the form is valid and its messages are followed; the WeChat QR code is shown until the payment status is no longer pending; the PayPal button pays with the authorized order
+
+#### Scenario: Back from the PSP
+
+- **WHEN** the page is shown again from the back/forward cache
+- **THEN** the payment loader is hidden
+
+#### Scenario: Legacy theme options
+
+- **WHEN** the configuration selects the legacy theme or has no theme
+- **THEN** the free amount, the proposal, the billing address, the contact choice, the donation and the comments behave as in the current theme
+
 ### Requirement: Error and navigation journeys are covered
 
 The E2E suite SHALL cover API errors, routing, locale and the confirmation page.
@@ -124,8 +164,8 @@ The E2E suite SHALL cover API errors, routing, locale and the confirmation page.
 
 #### Scenario: Confirmation
 
-- **WHEN** the confirmation page is opened for a validated or failed payment, by GM or a GO seller, with CMS wording
-- **THEN** the status, booking and amount are shown, with the seller login for GO
+- **WHEN** the confirmation page is opened for a validated or failed payment, by GM, a GO or a PARTNERS seller, with CMS wording
+- **THEN** the status (any status but OK is a failure), booking and amount formatted in the payment locale and currency are shown, with the seller login for GO and PARTNERS
 
 #### Scenario: Known defects
 
