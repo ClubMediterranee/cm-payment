@@ -67,6 +67,13 @@ token.
 - **CI**: job `e2e` in stage `test`, image `mcr.microsoft.com/playwright:v<same version>-noble`, `CI=true` (retries 1,
   `forbidOnly`), artifacts `packages/app/e2e-results/` (HTML report, JUnit, traces/videos of failures), JUnit published
   as a test report.
+- **Agent skills (tooling)**: `.agents/skills/playwright-cli` (drive a browser and Playwright tests through
+  `npx playwright cli`, available with the local Playwright) and `.agents/skills/playwright-best-practices` (writing,
+  debugging and CI guidance), installed with `npx skills add` and pinned in `skills-lock.json` (source commit and hash;
+  `npx skills install` restores them). They are vendored as is, so oxfmt ignores `.agents/skills/playwright-*`.
+  `playwright-cli` pre-approves `playwright-cli`/`npx playwright` commands in its `allowed-tools`. The
+  `playwright-devops` and `playwright-test-results` skills were not kept: they target the `microsoft/playwright`
+  GitHub Actions and CI database and need a GitHub token.
 
 ## Risks / Trade-offs
 
