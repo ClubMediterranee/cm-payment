@@ -61,7 +61,7 @@ test.describe('HiPay PayPal button', () => {
     await page.getByRole('button', { name: 'PayPal (stub)' }).click();
 
     await expect.poll(() => pspNavigations.length).toBe(1);
-    expect(api.callsTo('/rest/payment_redirect', 'POST')[0].body).toMatchObject({
+    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
       provider_id: 'MHIPAYPP',
       token: 'E2E-PAYPAL-ORDER',
     });

@@ -10,7 +10,7 @@ test.describe('Proposal', () => {
     await payWithPaypal(page);
 
     await expect.poll(() => pspNavigations.length).toBe(1);
-    expect(api.callsTo('/rest/payment_redirect', 'POST')[0].body).toMatchObject({
+    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
       type: 'proposal',
       id: PROPOSAL_ID,
     });

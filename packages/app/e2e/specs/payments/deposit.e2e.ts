@@ -12,7 +12,7 @@ test.describe('Deposit and balance', () => {
     await payWithPaypal(page);
 
     await expect.poll(() => pspNavigations.length).toBe(1);
-    expect(api.callsTo('/rest/payment_redirect', 'POST')[0].body).toMatchObject({
+    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
       amount: '500',
       provider_id: 'PAYPAL',
     });

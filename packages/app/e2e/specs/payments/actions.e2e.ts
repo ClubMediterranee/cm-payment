@@ -22,23 +22,26 @@ test.describe('Actions', () => {
       api.use(route.action(reply({ action })));
       await openPayment(page, { params: { action } });
 
-      expect(
-        api
-          .callsTo(`/rest/action_resolver/booking/${BOOKING_ID}`)[0]
-          .url.searchParams.get('action'),
-      ).toBe(action);
-      for (const path of [
-        `/rest/payment_providers/booking/${BOOKING_ID}`,
-        `/rest/payment_schedules/booking/${BOOKING_ID}`,
-      ]) {
-        expect(api.callsTo(path)[0].url.searchParams.get('action')).toBe(action);
-      }
+      const calls = await Promise.all(
+        [
+          `/rest/action_resolver/booking/${BOOKING_ID}`,
+          `/rest/payment_providers/booking/${BOOKING_ID}`,
+          `/rest/payment_schedules/booking/${BOOKING_ID}`,
+        ].map((path) => api.firstCall(path)),
+      );
+      expect(calls.map((call) => call.url.searchParams.get('action'))).toEqual([
+        action,
+        action,
+        action,
+      ]);
 
       await chooseSchedule(page, 'Pay in full today');
       await payWithPaypal(page);
 
       await expect.poll(() => pspNavigations.length).toBe(1);
-      expect(api.callsTo('/rest/payment_redirect', 'POST')[0].body).toMatchObject({ action });
+      expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
+        action,
+      });
     });
   }
 
@@ -47,12 +50,14 @@ test.describe('Actions', () => {
     await openPayment(page);
 
     expect(
-      api.callsTo(`/rest/action_resolver/booking/${BOOKING_ID}`)[0].url.searchParams.has('action'),
+      (await api.firstCall(`/rest/action_resolver/booking/${BOOKING_ID}`)).url.searchParams.has(
+        'action',
+      ),
     ).toBe(false);
     expect(
-      api
-        .callsTo(`/rest/payment_schedules/booking/${BOOKING_ID}`)[0]
-        .url.searchParams.get('action'),
+      (await api.firstCall(`/rest/payment_schedules/booking/${BOOKING_ID}`)).url.searchParams.get(
+        'action',
+      ),
     ).toBe('PAYMENT_SOLDE');
   });
 });

@@ -1,6 +1,6 @@
 import { test as base, expect } from '@playwright/test';
 
-import { defaultRoutes } from './data/api';
+import { defaultRoutes, E2E_NOW } from './data/api';
 import { ApiMock } from './mocks/api';
 import { type IdpOptions, type IdpRecorder, mockIdp } from './mocks/oidc';
 
@@ -48,9 +48,14 @@ export const test = base.extend<Fixtures>({
 
   api: [
     async ({ page, idp: _idp, pspNavigations: _psp }, use) => {
+      // The stays and schedules are in 2027: the browser date is fixed before them. Timers still run (SDK retries,
+      // WeChat polling), only `Date` is frozen.
+      await page.clock.setFixedTime(E2E_NOW);
       const api = new ApiMock(defaultRoutes());
       await api.install(page);
       await use(api);
+      api.dispose();
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
       expect(api.unmocked, 'API calls without a mock').toEqual([]);
     },
     { auto: true },

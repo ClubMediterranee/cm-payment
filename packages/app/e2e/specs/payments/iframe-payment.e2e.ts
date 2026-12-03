@@ -13,7 +13,8 @@ const PSP_IFRAME_PATH = '/__e2e__/psp-iframe';
 
 const postFromPsp = (page: Page, message: Record<string, string>) =>
   page
-    .frameLocator('iframe[title="payment-iframe"]')
+    .getByTitle('payment-iframe')
+    .contentFrame()
     .locator('body')
     .evaluate((_, data) => window.parent.postMessage(data, '*'), message);
 
@@ -49,11 +50,11 @@ test.describe('Payment in an iframe', () => {
     await acceptTerms(page);
 
     await expect(
-      page.frameLocator('iframe[title="payment-iframe"]').getByRole('heading', {
+      page.getByTitle('payment-iframe').contentFrame().getByRole('heading', {
         name: 'Fake PSP form',
       }),
     ).toBeVisible();
-    expect(api.callsTo('/rest/payment_redirect', 'POST')[0].body).toMatchObject({
+    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
       provider_id: 'IFRAMEPSP',
       amount: '2000',
     });
@@ -63,7 +64,7 @@ test.describe('Payment in an iframe', () => {
     await openPayment(page);
     await chooseSchedule(page, 'Pay in full today');
     await acceptTerms(page);
-    await expect(page.locator('iframe[title="payment-iframe"]')).toBeVisible();
+    await expect(page.getByTitle('payment-iframe')).toBeVisible();
 
     await postFromPsp(page, {
       type: 'CAPS_PAYMENT_REDIRECT',
@@ -78,11 +79,11 @@ test.describe('Payment in an iframe', () => {
     await openPayment(page);
     await chooseSchedule(page, 'Pay in full today');
     await acceptTerms(page);
-    await expect(page.locator('iframe[title="payment-iframe"]')).toBeVisible();
+    await expect(page.getByTitle('payment-iframe')).toBeVisible();
 
     await postFromPsp(page, { type: 'CAPS_PAYMENT_REDIRECT_CANCEL' });
 
     await expect(page.getByRole('checkbox', { name: /I acknowledge/ })).not.toBeChecked();
-    await expect(page.locator('iframe[title="payment-iframe"]')).toHaveCount(0);
+    await expect(page.getByTitle('payment-iframe')).toHaveCount(0);
   });
 });

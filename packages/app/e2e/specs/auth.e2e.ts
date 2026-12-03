@@ -1,7 +1,7 @@
 import { BOOKING_ID, PROPOSAL_ID } from '../data/api';
 import { expect, test } from '../fixtures';
 import { ACCESS_TOKEN } from '../mocks/oidc';
-import { openPayment, paymentUrl } from '../support/app';
+import { openPayment, paymentForm, paymentUrl } from '../support/app';
 
 const LOGINS = [
   { issuer: 'gm', host: 'gm-idp.e2e.test', clientId: 'e2e-gm-client', apiKey: 'e2e.gm-ca.api-key' },
@@ -46,9 +46,9 @@ test.describe('Login', () => {
       expect(idp.tokenRequests[0].get('code_verifier')).toBeTruthy();
 
       // Back on the payment page with every original parameter.
-      expect(page.url()).toBe(new URL(url, page.url()).toString());
+      await expect(page).toHaveURL(new URL(url, page.url()).toString());
 
-      const [resolver] = api.callsTo(`/rest/action_resolver/booking/${BOOKING_ID}`);
+      const resolver = await api.firstCall(`/rest/action_resolver/booking/${BOOKING_ID}`);
       expect(resolver.headers).toMatchObject({
         authorization: `Bearer ${ACCESS_TOKEN}`,
         'x-issuer-type': issuer.toUpperCase(),
@@ -72,9 +72,11 @@ test.describe('Login', () => {
     expect(bookingCalls.at(-1)?.url.pathname).toBe(
       `/api/v3/customers/123456789/bookings/${BOOKING_ID}`,
     );
-    for (const call of api.callsTo(/^\/rest\//)) {
-      expect(call.url.searchParams.get('customer_id') ?? '123456789').toBe('123456789');
-    }
+    const otherCustomerIds = api
+      .callsTo(/^\/rest\//)
+      .map((call) => call.url.searchParams.get('customer_id'))
+      .filter((id) => id !== null && id !== '123456789');
+    expect(otherCustomerIds).toEqual([]);
     // Known gap (timing dependent, so not asserted): the sign-in callback page may already render the stay header
     // with the URL `customer_id` before the reload on the booking page. See the change design.md.
   });
@@ -83,7 +85,7 @@ test.describe('Login', () => {
     await openPayment(page, { type: 'proposal' });
 
     expect(idp.authorizeRequests).toHaveLength(0);
-    const [resolver] = api.callsTo(`/rest/action_resolver/proposal/${PROPOSAL_ID}`);
+    const resolver = await api.firstCall(`/rest/action_resolver/proposal/${PROPOSAL_ID}`);
     expect(resolver.headers.authorization).toBeUndefined();
     expect(resolver.headers['x-api-key']).toBe('e2e.gm-be.api-key');
   });
@@ -97,7 +99,7 @@ test.describe('Login', () => {
       await openPayment(page, { issuer, type: 'proposal' });
 
       expect(idp.authorizeRequests).toHaveLength(1);
-      const [resolver] = api.callsTo(`/rest/action_resolver/proposal/${PROPOSAL_ID}`);
+      const resolver = await api.firstCall(`/rest/action_resolver/proposal/${PROPOSAL_ID}`);
       expect(resolver.headers.authorization).toBe(`Bearer ${ACCESS_TOKEN}`);
     });
   }
@@ -132,11 +134,13 @@ test.describe('Login errors', () => {
       await page.goto(paymentUrl());
 
       await expect(page).toHaveURL(/\/gm\/signin_redirect\?error=access_denied/);
-      await page.waitForLoadState('networkidle');
+      // No login message: the stay header fails without a customer and the app error boundary shows its fallback
+      // (see the change design.md).
+      await expect(page.getByText('Something went wrong')).toBeVisible();
+      await expect(paymentForm(page)).toHaveCount(0);
       expect(api.callsTo(/^\/rest\/(action_resolver|payment_providers|payment_redirect)/)).toEqual(
         [],
       );
-      await expect(page.locator('form#payment-form')).toHaveCount(0);
     });
   });
 
@@ -147,8 +151,8 @@ test.describe('Login errors', () => {
       await page.goto(paymentUrl());
 
       await expect.poll(() => idp.tokenRequests.length).toBe(1);
-      await page.waitForLoadState('networkidle');
-      await expect(page.locator('form#payment-form')).toHaveCount(0);
+      await expect(page.getByText('Something went wrong')).toBeVisible();
+      await expect(paymentForm(page)).toHaveCount(0);
       expect(api.callsTo(/^\/rest\/(action_resolver|payment_redirect)/)).toEqual([]);
     });
   });
@@ -159,9 +163,9 @@ test.describe('Login errors', () => {
     test('does not open the payment form', async ({ page, idp, api }) => {
       await page.goto(paymentUrl());
 
-      await page.waitForLoadState('networkidle');
+      await expect(page.getByText('Something went wrong')).toBeVisible();
+      await expect(paymentForm(page)).toHaveCount(0);
       expect(idp.authorizeRequests).toHaveLength(0);
-      await expect(page.locator('form#payment-form')).toHaveCount(0);
       expect(api.callsTo(/^\/rest\/action_resolver/)).toEqual([]);
     });
   });

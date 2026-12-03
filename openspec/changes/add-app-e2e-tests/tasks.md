@@ -16,12 +16,12 @@
 
 - [x] 3.1 Login per issuer, session reuse and expiry, IdP errors (`e2e/specs/auth.e2e.ts`)
 - [x] 3.2 Schedules, terms, GET/POST PSP redirect, proposal, actions, partial amount, BNPL, sellers (`e2e/specs/payments/*.e2e.ts`, one business case per file)
-- [x] 3.3 Legacy theme (`e2e/specs/payments/legacy-theme.e2e.ts`)
+- [x] 3.3 Legacy theme (`e2e/specs/payments/legacy/*.e2e.ts`)
 - [x] 3.4 Providers per issuer (`e2e/specs/providers/*.e2e.ts`: per issuer, single provider, no provider)
 - [x] 3.5 API, stay and CMS errors (`e2e/specs/errors.e2e.ts`)
 - [x] 3.6 Routing, locale and confirmation (`e2e/specs/navigation.e2e.ts`)
 - [x] 3.7 Payment options: billing address, card installments, pay by link, comments, donation, iframe, WeChat, HiPay
-      PayPal button, back from the PSP, legacy options (`e2e/specs/payments/*.e2e.ts`)
+      PayPal button, back from the PSP, legacy options (`e2e/specs/payments/*.e2e.ts`, `e2e/specs/payments/legacy/`)
 
 ## 4. Tooling and CI
 

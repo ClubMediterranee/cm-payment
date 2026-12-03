@@ -1,5 +1,7 @@
 import type { BrowserContext, Request, Route } from '@playwright/test';
 
+import { E2E_NOW } from '../data/api';
+
 /** Fake identity providers of `config/.env.e2e`: GM on its own host, GO and PARTNERS share the GO one. */
 export const IDP_HOSTS = {
   GM: 'gm-idp.e2e.test',
@@ -119,7 +121,7 @@ export async function mockIdp(
             });
           }
 
-          const now = Math.floor(Date.now() / 1000);
+          const now = Math.floor(E2E_NOW.getTime() / 1000);
           const nonce = nonces.get(body.get('code') ?? '');
 
           return route.fulfill({

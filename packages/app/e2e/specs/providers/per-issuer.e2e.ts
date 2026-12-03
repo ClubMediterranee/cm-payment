@@ -34,7 +34,7 @@ test.describe('Providers per issuer', () => {
       for (const name of visible) await expect(group.getByRole('radio', { name })).toBeVisible();
       for (const name of hidden) await expect(page.getByText(name)).toHaveCount(0);
 
-      const [call] = api.callsTo(/^\/rest\/payment_providers\/booking\//);
+      const call = await api.firstCall(/^\/rest\/payment_providers\/booking\//);
       expect(call.headers['x-issuer-type']).toBe(issuer.toUpperCase());
     });
   }

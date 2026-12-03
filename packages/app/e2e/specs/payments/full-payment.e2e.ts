@@ -19,7 +19,7 @@ test.describe('Payment in full', () => {
     expect(pspNavigations[0]).toMatchObject({ method: 'GET' });
     expect(pspNavigations[0].url.toString()).toBe(PSP_URL);
 
-    const [redirect] = api.callsTo('/rest/payment_redirect', 'POST');
+    const redirect = await api.firstCall('/rest/payment_redirect', 'POST');
     expect(redirect.body).toMatchObject({
       type: 'booking',
       id: BOOKING_ID,

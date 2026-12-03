@@ -15,7 +15,7 @@ test.describe('PARTNERS: salesman from the id_token', () => {
     await payWithPaypal(page);
 
     await expect.poll(() => pspNavigations.length).toBe(1);
-    expect(api.callsTo('/rest/payment_redirect', 'POST')[0].body).toMatchObject({
+    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
       salesman_id: 'S-42',
     });
   });

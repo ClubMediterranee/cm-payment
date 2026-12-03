@@ -8,12 +8,15 @@ test.describe('Payment schedule choice', () => {
     api.use(route.schedules(reply([SCHEDULES.full])));
     await openPayment(page);
 
+    await expect(page.getByRole('radiogroup', { name: 'How do you want to pay?' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Choose the payment schedule' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Select this option' })).toHaveCount(0);
     await payWithPaypal(page);
 
     await expect.poll(() => pspNavigations.length).toBe(1);
-    expect(api.callsTo('/rest/payment_redirect', 'POST')[0].body).toMatchObject({ amount: '2000' });
+    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
+      amount: '2000',
+    });
   });
 
   test('the providers show up once a schedule is chosen', async ({ page }) => {

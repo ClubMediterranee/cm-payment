@@ -18,7 +18,7 @@ test.describe('Comments', () => {
     await payWithPaypal(page);
 
     await expect.poll(() => pspNavigations.length).toBe(1);
-    expect(api.callsTo('/rest/payment_redirect', 'POST')[0].body).toMatchObject({
+    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
       comments: 'Arrival late at night',
     });
   });
@@ -46,6 +46,7 @@ test.describe('Comments', () => {
     await chooseSchedule(page, 'Pay in full today');
     await page.getByText('Pay with PayPal').click();
 
+    await expect(page.getByRole('radio', { name: 'Pay with PayPal' })).toBeChecked();
     await expect(page.getByRole('textbox', { name: 'Enter your comments' })).toHaveCount(0);
   });
 });

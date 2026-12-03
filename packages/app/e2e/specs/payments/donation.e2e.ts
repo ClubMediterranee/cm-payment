@@ -1,11 +1,4 @@
-import {
-  type BnplProvider,
-  oneyProvider,
-  paymentConfig,
-  PROVIDERS,
-  providersByIssuer,
-  route,
-} from '../../data/api';
+import { oneyProvider, paymentConfig, PROVIDERS, providersByIssuer, route } from '../../data/api';
 import { expect, test } from '../../fixtures';
 import { reply } from '../../mocks/api';
 import { chooseBnpl, chooseSchedule, openPayment, payWithPaypal } from '../../support/app';
@@ -34,7 +27,7 @@ test.describe('Donation', () => {
     await payWithPaypal(page);
 
     await expect.poll(() => pspNavigations.length).toBe(1);
-    expect(api.callsTo('/rest/payment_redirect', 'POST')[0].body).toMatchObject({
+    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
       action: 'PAYMENT_RESA',
       amount: '2000',
       donation_amount: 20,
@@ -61,7 +54,7 @@ test.describe('Donation', () => {
     await payWithPaypal(page);
 
     await expect.poll(() => pspNavigations.length).toBe(1);
-    const [redirect] = api.callsTo('/rest/payment_redirect', 'POST');
+    const redirect = await api.firstCall('/rest/payment_redirect', 'POST');
     expect((redirect.body as { donation_amount?: number }).donation_amount).toBeFalsy();
   });
 
@@ -74,14 +67,7 @@ test.describe('Donation', () => {
   });
 
   test('is removed when paying with a buy now, pay later provider', async ({ page, api }) => {
-    api.use(
-      route.providers(
-        providersByIssuer(
-          [PROVIDERS.paypal],
-          [{ ...oneyProvider(), category_payment_method: 'BuyNowPayLater' } as BnplProvider],
-        ),
-      ),
-    );
+    api.use(route.providers(providersByIssuer([PROVIDERS.paypal], [oneyProvider()])));
     await openPayment(page, { params: { action: 'PAYMENT_RESA' } });
 
     await expect(donationSwitch(page)).toBeVisible();

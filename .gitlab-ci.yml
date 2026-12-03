@@ -141,7 +141,6 @@ e2e:
     NODE_IMG: "mcr.microsoft.com/playwright:v1.64.0-noble"
     CI: "true"
   script:
-    - pnpm exec playwright install chromium
     - pnpm run test:e2e
   artifacts:
     when: always

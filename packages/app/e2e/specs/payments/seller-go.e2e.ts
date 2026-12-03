@@ -28,7 +28,7 @@ test.describe('GO seller', () => {
     await submitButton(page).click();
 
     await expect.poll(() => pspNavigations.length).toBe(1);
-    expect(api.callsTo('/rest/payment_redirect', 'POST')[0].body).toMatchObject({
+    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
       customer_id: '987654321',
       provider_id: 'TRANSFER',
       connection_type: 'Manual',

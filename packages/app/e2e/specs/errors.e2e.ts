@@ -6,6 +6,7 @@ import {
   chooseProvider,
   chooseSchedule,
   openPayment,
+  paymentForm,
   paymentUrl,
   submitButton,
 } from '../support/app';
@@ -35,6 +36,10 @@ test.describe('Payment API errors', () => {
     page,
     api,
   }) => {
+    test.info().annotations.push({
+      type: 'issue',
+      description: 'openspec/changes/add-app-e2e-tests/design.md — "Try again" does not refetch',
+    });
     test.fail(
       true,
       'Known bug: "Try again" resets the error boundary without refetching the failed query',
@@ -54,7 +59,7 @@ test.describe('Payment API errors', () => {
 
     failing = false;
     await page.getByRole('button', { name: 'Try again' }).click();
-    await expect(page.locator('form#payment-form')).toBeVisible({ timeout: 15_000 });
+    await expect(paymentForm(page)).toBeVisible({ timeout: 15_000 });
   });
 
   test('schedules 404: shows the server message', async ({ page, api }) => {
@@ -87,7 +92,7 @@ test.describe('Payment API errors', () => {
     await openPayment(page);
     await pay(page);
 
-    await expect(page.locator('p.text-red')).toHaveText('This booking is already paid');
+    await expect(page.getByText('This booking is already paid')).toBeVisible();
     expect(pspNavigations).toEqual([]);
     await expect(submitButton(page)).toBeEnabled();
   });
@@ -101,7 +106,7 @@ test.describe('Payment API errors', () => {
     await openPayment(page);
     await pay(page);
 
-    await expect(page.locator('p.text-red')).toHaveText(DEFAULT_ERROR);
+    await expect(page.getByText(DEFAULT_ERROR)).toBeVisible();
     expect(pspNavigations).toEqual([]);
   });
 
@@ -114,7 +119,7 @@ test.describe('Payment API errors', () => {
     await openPayment(page);
     await pay(page);
 
-    await expect(page.locator('p.text-red')).toHaveText(DEFAULT_ERROR);
+    await expect(page.getByText(DEFAULT_ERROR)).toBeVisible();
     expect(pspNavigations).toEqual([]);
   });
 });
@@ -130,7 +135,7 @@ test.describe('Stay errors', () => {
     await page.goto(paymentUrl({ id: '999' }));
 
     await expect(page.getByRole('heading', { name: 'Booking not found' })).toBeVisible();
-    await expect(page.locator('form#payment-form')).toHaveCount(0);
+    await expect(paymentForm(page)).toHaveCount(0);
     expect(api.callsTo(/^\/rest\/action_resolver/)).toEqual([]);
   });
 
@@ -142,7 +147,7 @@ test.describe('Stay errors', () => {
     await page.goto(paymentUrl({ type: 'proposal', id: '999' }));
 
     await expect(page.getByRole('heading', { name: 'Proposal not found' })).toBeVisible();
-    await expect(page.locator('form#payment-form')).toHaveCount(0);
+    await expect(paymentForm(page)).toHaveCount(0);
   });
 
   test('stay API down (500 without body): shows the generic error', async ({ page, api }) => {

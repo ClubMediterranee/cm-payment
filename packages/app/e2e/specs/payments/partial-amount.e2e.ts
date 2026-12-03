@@ -29,7 +29,7 @@ test.describe('PAYMENT_PARTIAL: free amount', () => {
     await submitButton(page).click();
 
     await expect.poll(() => pspNavigations.length).toBe(1);
-    expect(api.callsTo('/rest/payment_redirect', 'POST')[0].body).toMatchObject({
+    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
       amount: '700',
       action: 'PAYMENT_PARTIAL',
     });
@@ -76,7 +76,9 @@ test.describe('PAYMENT_PARTIAL: free amount', () => {
     await dialog.getByRole('button', { name: 'Confirm' }).click();
 
     await expect.poll(() => pspNavigations.length).toBe(1);
-    expect(api.callsTo('/rest/payment_redirect', 'POST')[0].body).toMatchObject({ amount: '1700' });
+    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
+      amount: '1700',
+    });
   });
 
   test('cancelling the overpayment confirmation keeps the customer on the form', async ({

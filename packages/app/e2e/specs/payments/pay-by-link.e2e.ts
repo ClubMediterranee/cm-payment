@@ -40,7 +40,7 @@ test.describe('Pay by link: contact choice', () => {
     await submitButton(page).click();
 
     await expect.poll(() => pspNavigations.length).toBe(1);
-    expect(api.callsTo('/rest/payment_redirect', 'POST')[0].body).toMatchObject({
+    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
       template_id: '6',
       billing_details: { email: 'jeanne.martin@example.test' },
     });
@@ -52,12 +52,13 @@ test.describe('Pay by link: contact choice', () => {
     await chooseSchedule(page, 'Pay in full today');
 
     await page.getByText('By SMS').click();
+    await expect(page.getByRole('radio', { name: 'By SMS' })).toBeChecked();
     await expect(page.getByRole('textbox', { name: 'Mobile phone' })).toHaveValue('+33612345678');
     await acceptTerms(page);
     await submitButton(page).click();
 
     await expect.poll(() => pspNavigations.length).toBe(1);
-    expect(api.callsTo('/rest/payment_redirect', 'POST')[0].body).toMatchObject({
+    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
       template_id: '4',
       billing_details: { mobile_phone: '+33612345678' },
     });
@@ -73,11 +74,12 @@ test.describe('Pay by link: contact choice', () => {
     await chooseSchedule(page, 'Pay in full today');
 
     await page.getByText('By Phone').click();
+    await expect(page.getByRole('radio', { name: 'By Phone' })).toBeChecked();
     await acceptTerms(page);
     await submitButton(page).click();
 
     await expect.poll(() => pspNavigations.length).toBe(1);
-    expect(api.callsTo('/rest/payment_redirect', 'POST')[0].body).toMatchObject({
+    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
       template_id: '1',
       reference: 'CALL-1',
       uuid: 'e2e-uuid',

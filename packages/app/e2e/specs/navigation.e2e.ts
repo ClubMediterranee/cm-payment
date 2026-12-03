@@ -64,7 +64,8 @@ test.describe('Locale', () => {
     await openPayment(page, { params: { locale: 'en-GB' } });
 
     expect(idp.authorizeRequests[0].searchParams.get('locale')).toBe('en-GB');
-    for (const call of api.calls) expect(call.headers['accept-language']).toBe('en-GB');
+    const languages = new Set(api.calls.map((call) => call.headers['accept-language']));
+    expect(languages).toEqual(new Set(['en-GB']));
     await expect(page.getByText('From 12 Dec 2027 to 19 Dec 2027')).toBeVisible();
     await expect(page.getByText('£', { exact: false })).toHaveCount(0);
   });
@@ -86,7 +87,8 @@ test.describe('Locale', () => {
   test('without a locale, the browser language is used', async ({ page, api }) => {
     await openPayment(page, { type: 'proposal', params: { locale: undefined } });
 
-    expect(api.callsTo('/rest/payment_config')[0].headers['accept-language']).toBe('fr-FR');
+    const config = await api.firstCall('/rest/payment_config');
+    expect(config.headers['accept-language']).toBe('fr-FR');
   });
 });
 

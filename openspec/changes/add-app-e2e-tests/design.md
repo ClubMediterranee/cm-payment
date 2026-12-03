@@ -56,8 +56,8 @@ token.
   `https://psp.e2e.test/...`; the test waits for the navigation request to that host and checks its method/URL/body, and
   the deny-all route aborts it.
 - **Layout**: scenarios in `e2e/specs/` (Playwright `testDir`), one payment business case per file in
-  `e2e/specs/payments/` (full payment, deposit, partial amount, BNPL, sellers, actions…) and
-  in `e2e/specs/providers/` (per issuer, single provider, no provider), shared code beside them: `e2e/fixtures.ts`,
+  `e2e/specs/payments/` (full payment, deposit, partial amount, BNPL, sellers, actions…), the legacy theme cases in
+  `e2e/specs/payments/legacy/`, and in `e2e/specs/providers/` (per issuer, single provider, no provider), shared code beside them: `e2e/fixtures.ts`,
   `e2e/mocks/` (IdP and API mocks), `e2e/data/` (payloads) and `e2e/support/` (page helpers).
 - **Fixtures** live in `e2e/data/` as builders typed with `packages/sdk/src/__generated__/index.schemas.ts` and
   `packages/app/src/__generated__` (deep-partial for the huge Club Med models), mirroring the Storybook mocks of
@@ -74,6 +74,28 @@ token.
   `playwright-cli` pre-approves `playwright-cli`/`npx playwright` commands in its `allowed-tools`. The
   `playwright-devops` and `playwright-test-results` skills were not kept: they target the `microsoft/playwright`
   GitHub Actions and CI database and need a GitHub token.
+
+- **Conventions** (checked against `playwright-best-practices`):
+  - locators by role, label or text; the CSS locators left have no accessible alternative and are wrapped in
+    `e2e/support/app.ts` (`paymentForm`: the form has no name; `loader`: the trident loader is an unnamed alert in an
+    `aria-hidden` backdrop; `submitButton`);
+  - web-first assertions only: recorded API calls are read with `api.firstCall()` (an `expect.poll`), no
+    `networkidle` or fixed wait, every negative assertion follows a positive one;
+  - visually hidden radios are chosen by clicking their label, then asserted `toBeChecked`, never `force: true`;
+  - page helpers are boxed `test.step`s, so a report shows the business step and the failure points to the spec;
+  - the browser clock is fixed (`page.clock.setFixedTime`, `E2E_NOW`) so the 2027 fixtures and the id_token stay
+    valid; timers are not faked, so the SDK retry back-off (about 7 s before a GET error shows) is waited for with
+    a 20 s expect timeout in `errors.e2e.ts`;
+  - a delayed mock reply is released when the test ends, and routes are removed with `unrouteAll({ behavior:
+'ignoreErrors' })`;
+  - the known bug is a `test.fail` with an `issue` annotation pointing to the Findings below;
+  - not needed yet: sharding and tags (about 100 tests on one CI job).
+- **Fixture fidelity**: a buy-now-pay-later provider has `category_payment_method: 'BuyNowPayLater'` (the server
+  lists only those in `buy_now_pay_later_providers`); with another category the SDK sends it but never shows its card
+  as selected.
+- **Config**: `actionTimeout` 10 s and `navigationTimeout` 15 s; on CI the trace is recorded on the first retry and
+  the video kept on failure; locally the trace is kept on failure and there is no video. The CI image already ships
+  the browsers of the pinned version, so the job installs none.
 
 ## Risks / Trade-offs
 
@@ -101,7 +123,9 @@ current behaviour, or are expected failures, and point here.
 - **Partial CMS `app` wording is dropped as a whole**: one missing key makes the app use its default (English) wording
   for every key.
 - **Partial amount field**: its visible label is not associated with the input (accessible name "amount").
-- **IdP errors** (denied authorization, token failure) leave the user on the callback loader with no message.
+- **IdP errors** (denied authorization, token failure, discovery down) show no login message: the stay header fails
+  without a customer ("customerId is required for booking type") and the app error boundary shows "Something went
+  wrong".
 - **Provider visibility per issuer** is a server rule (`PaymentProvidersService` + `x-issuer-type`); the SDK does not
   filter. The mock emulates the rule, the scenarios check the header and the rendering.
 - **Billing address errors**: a missing required field shows no message, only a red outline and the focus.

@@ -1,4 +1,4 @@
-import type { Page, Request, Route } from '@playwright/test';
+import { expect, type Page, type Request, type Route } from '@playwright/test';
 
 /** A mocked response: a JSON body (status 200), or a full reply, or a network failure. */
 export type MockReply<T = unknown> =
@@ -49,9 +49,32 @@ export class ApiMock {
   readonly calls: RecordedCall[] = [];
   readonly unmocked: string[] = [];
   private routes: ApiRoute[] = [];
+  private disposed = false;
+  private release!: () => void;
+  /** Resolved by `dispose()`: a delayed reply stops waiting when the test ends. */
+  private readonly teardown = new Promise<void>((resolve) => (this.release = resolve));
 
   constructor(routes: ApiRoute[]) {
     this.routes = routes;
+  }
+
+  /** Ends the pending delayed replies (called by the fixture teardown). */
+  dispose() {
+    this.disposed = true;
+    this.release();
+  }
+
+  /**
+   * The first recorded call to `path`, waiting for it: the app may call an endpoint after the element a test waited
+   * for, so a recorded call is never read without this (web-first) wait.
+   */
+  async firstCall(path: RegExp | string, method = 'GET') {
+    await expect
+      .poll(() => this.callsTo(path, method).length, {
+        message: `${method} ${path} was not called`,
+      })
+      .toBeGreaterThan(0);
+    return this.callsTo(path, method)[0];
   }
 
   /** Adds routes that take precedence over the ones already registered. */
@@ -88,7 +111,13 @@ export class ApiMock {
       if (request.method() !== method || !match) continue;
 
       const result = typeof handler === 'function' ? await handler(request, match) : handler;
-      if (result.delay) await new Promise((resolve) => setTimeout(resolve, result.delay));
+      if (result.delay) {
+        await Promise.race([
+          new Promise((resolve) => setTimeout(resolve, result.delay)),
+          this.teardown,
+        ]);
+        if (this.disposed) return;
+      }
       if ('abort' in result) return route.abort(result.abort);
 
       return route.fulfill({

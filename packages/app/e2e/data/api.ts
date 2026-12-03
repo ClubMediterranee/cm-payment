@@ -30,6 +30,9 @@ export type BnplProvider =
 export type ProvidersResponse = PaymentProvidersControllerGetPaymentProviders200;
 export type Schedule = PaymentScheduleOutputModel;
 
+/** The browser date of every test (`page.clock.setFixedTime`): before the 2027 stays and deadlines of the fixtures. */
+export const E2E_NOW = new Date('2027-01-15T10:00:00+01:00');
+
 export const BOOKING_ID = '1234567';
 export const PROPOSAL_ID = '7654321';
 export const PRODUCT_ID = 'CHAC';
@@ -65,7 +68,8 @@ export const manualProvider = (id: string, description: string): Provider =>
 export const oneyProvider = (maxAmount = 600000): BnplProvider =>
   ({
     ...redirectProvider('EHIPAYBNPL', 'Oney'),
-    category_payment_method: 'CreditCard',
+    // The server lists a provider in `buy_now_pay_later_providers` only for this category.
+    category_payment_method: 'BuyNowPayLater',
     configuration: {
       display_type: 'redirect',
       settings: { max_amount: maxAmount, script_url: 'https://oney.e2e.test/script.js' },

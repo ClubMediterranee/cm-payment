@@ -62,7 +62,7 @@ test.describe('WeChat Pay', () => {
     await page.getByRole('button', { name: 'Continue' }).click();
 
     await expect(page.getByRole('img', { name: 'WeChat Pay QR code' })).toBeVisible();
-    expect(api.callsTo('/rest/payment_redirect', 'POST')[0].body).toMatchObject({
+    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
       provider_id: 'M99BILLW',
     });
 

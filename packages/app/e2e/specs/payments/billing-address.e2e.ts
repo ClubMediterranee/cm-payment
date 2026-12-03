@@ -33,7 +33,7 @@ test.describe('Billing address', () => {
     await submitButton(page).click();
 
     await expect.poll(() => pspNavigations.length).toBe(1);
-    expect(api.callsTo('/rest/payment_redirect', 'POST')[0].body).toMatchObject({
+    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
       id: BOOKING_ID,
       provider_id: 'CARD',
       billing_details: {
@@ -76,6 +76,7 @@ test.describe('Billing address', () => {
     await chooseSchedule(page, 'Pay in full today');
     await page.getByText('Pay with PayPal').click();
 
+    await expect(page.getByRole('radio', { name: 'Pay with PayPal' })).toBeChecked();
     await expect(page.getByRole('heading', { name: 'Billing address' })).toHaveCount(0);
   });
 });
