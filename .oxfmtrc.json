@@ -5,7 +5,8 @@
     "**/dist/**",
     "**/coverage/**",
     "**/storybook-static/**",
-    "**/__generated__/**"
+    "**/__generated__/**",
+    ".agents/skills/playwright-*/**"
   ],
   "overrides": [
     {

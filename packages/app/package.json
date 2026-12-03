@@ -9,7 +9,9 @@
     "dev:staging": "APP_ENV_LEVEL=staging vite --port 4003",
     "build": "VITE_BASE_PATH=/ vite build && node ./scripts/build-version.js",
     "generate:types": "orval",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {
     "@clubmed/caps": "workspace:*",

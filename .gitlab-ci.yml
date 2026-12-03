@@ -129,6 +129,31 @@ test:
       when: always
     - when: never
 
+# @Description Browser E2E tests of the web app (packages/app/e2e): Playwright against the Vite dev server with
+# APP_ENV_LEVEL=e2e. The CAPS API, the CMS content and the identity providers are mocked, other requests are aborted.
+e2e:
+  extends: .node_install_dependencies
+  stage: test
+  tags:
+    - xemoy05_heavy
+  variables:
+    # Same version as @playwright/test in the lockfile: the image ships the matching browsers.
+    NODE_IMG: "mcr.microsoft.com/playwright:v1.64.0-noble"
+    CI: "true"
+  script:
+    - pnpm run test:e2e
+  artifacts:
+    when: always
+    paths:
+      - packages/app/e2e-results/
+    reports:
+      junit: packages/app/e2e-results/junit.xml
+    expire_in: 1 week
+  rules:
+    - if: '$WORKFLOW == "build"'
+      when: always
+    - when: never
+
 # @Description Artillery stress test of a deployed server (packages/stress-tests), started by hand or by a schedule
 # with WORKFLOW=stress. Allowed targets are the ones of packages/stress-tests/config/environments.yml (no production).
 stress-test:
