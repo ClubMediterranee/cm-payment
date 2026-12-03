@@ -25,7 +25,11 @@ type Capture = {
 const appDir = join(import.meta.dirname, '..', '..');
 const capturesDir = join(appDir, 'e2e-docs', 'captures');
 const outDir = join(appDir, 'e2e-docs', 'kb');
-const MAX_BYTES = 3_800_000;
+/**
+ * The KB renders a document only up to 1 MB (the upload takes 3.8 MB, but the screen page then fails to open): above,
+ * split the views into another screen document.
+ */
+const MAX_BYTES = 950_000;
 
 const { values: args } = parseArgs({
   options: {
@@ -114,7 +118,11 @@ for (const screen of screens) {
 
   const markdown = `${[withoutDrawing(document), CSS, ...(await Promise.all(captures.map(drawing)))].join('\n\n')}\n`;
   const bytes = Buffer.byteLength(markdown);
-  if (bytes > MAX_BYTES) throw new Error(`${screen}: ${bytes} bytes, above the upload limit.`);
+  if (bytes > MAX_BYTES) {
+    throw new Error(
+      `${screen}: ${bytes} bytes, above the KB rendering limit (1 MB): move views to another screen document.`,
+    );
+  }
   const target = join(outDir, `${screen}.md`);
   await writeFile(target, markdown);
   console.log(`${screen}: ${captures.length} view(s), ${Math.round(bytes / 1024)} KB → ${target}`);

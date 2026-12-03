@@ -4,6 +4,7 @@ import { providersByIssuer, redirectProvider, redirectResult, route } from '../.
 import { expect, test } from '../../fixtures';
 import { reply } from '../../mocks/api';
 import { acceptTerms, chooseSchedule, openPayment, submitButton } from '../../support/app';
+import { captureForDocs, DOCS_TAG } from '../../support/docs';
 
 /**
  * A provider displayed in an iframe (`display_type: iframe`): the PSP page is loaded in the form and answers the app
@@ -39,28 +40,34 @@ test.describe('Payment in an iframe', () => {
     );
   });
 
-  test('loads the PSP form in the page once the form is valid, without a submit button', async ({
-    page,
-    api,
-  }) => {
-    await openPayment(page);
-    await chooseSchedule(page, 'Pay in full today');
+  test(
+    'loads the PSP form in the page once the form is valid, without a submit button',
+    { tag: DOCS_TAG },
+    async ({ page, api }) => {
+      await openPayment(page);
+      await chooseSchedule(page, 'Pay in full today');
 
-    await expect(submitButton(page)).toHaveCount(0);
-    expect(api.callsTo('/rest/payment_redirect', 'POST')).toEqual([]);
+      await expect(submitButton(page)).toHaveCount(0);
+      expect(api.callsTo('/rest/payment_redirect', 'POST')).toEqual([]);
 
-    await acceptTerms(page);
+      await acceptTerms(page);
 
-    await expect(
-      page.getByTitle('payment-iframe').contentFrame().getByRole('heading', {
-        name: 'Fake PSP form',
-      }),
-    ).toBeVisible();
-    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
-      provider_id: 'IFRAMEPSP',
-      amount: '2000',
-    });
-  });
+      await expect(
+        page.getByTitle('payment-iframe').contentFrame().getByRole('heading', {
+          name: 'Fake PSP form',
+        }),
+      ).toBeVisible();
+      await captureForDocs(page, {
+        screen: 'screen-page-paiement-psp',
+        view: 'paiement-iframe',
+        zones: { 'psp-iframe': page.getByTitle('payment-iframe') },
+      });
+      expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
+        provider_id: 'IFRAMEPSP',
+        amount: '2000',
+      });
+    },
+  );
 
   test('the PSP redirect message navigates to the given page', async ({ page, pspNavigations }) => {
     await openPayment(page);

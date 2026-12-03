@@ -65,7 +65,7 @@ test.describe('WeChat Pay', () => {
 
       await expect(page.getByRole('img', { name: 'WeChat Pay QR code' })).toBeVisible();
       await captureForDocs(page, {
-        screen: 'screen-page-paiement',
+        screen: 'screen-page-paiement-psp',
         view: 'qr-wechat',
         zones: { qr: page.getByRole('img', { name: 'WeChat Pay QR code' }) },
       });

@@ -75,7 +75,7 @@ export const captureForDocs = (page: Page, { screen, view, zones = {} }: DocCapt
       await page.screenshot({
         path: file,
         type: 'jpeg',
-        quality: 80,
+        quality: 60,
         fullPage: true,
         animations: 'disabled',
         caret: 'hide',

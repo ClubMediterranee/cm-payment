@@ -8,26 +8,34 @@ import {
 import { expect, test } from '../../fixtures';
 import { reply } from '../../mocks/api';
 import { chooseSchedule, openPayment, payWithPaypal } from '../../support/app';
+import { captureForDocs, DOCS_TAG } from '../../support/docs';
 
 test.describe('Comments', () => {
-  test('with the comments feature on, the comment is sent with the payment', async ({
-    page,
-    api,
-    pspNavigations,
-  }) => {
-    api.use(route.config(reply(paymentConfig('current', { is_comments_enabled: true }))));
-    await openPayment(page);
-    await chooseSchedule(page, 'Pay in full today');
-    await page.getByText('Pay with PayPal').click();
+  test(
+    'with the comments feature on, the comment is sent with the payment',
+    { tag: DOCS_TAG },
+    async ({ page, api, pspNavigations }) => {
+      api.use(route.config(reply(paymentConfig('current', { is_comments_enabled: true }))));
+      await openPayment(page);
+      await chooseSchedule(page, 'Pay in full today');
+      await page.getByText('Pay with PayPal').click();
 
-    await page.getByRole('textbox', { name: 'Enter your comments' }).fill('Arrival late at night');
-    await payWithPaypal(page);
+      await page
+        .getByRole('textbox', { name: 'Enter your comments' })
+        .fill('Arrival late at night');
+      await captureForDocs(page, {
+        screen: 'screen-page-paiement-options',
+        view: 'commentaires',
+        zones: { comments: page.getByRole('textbox', { name: 'Enter your comments' }) },
+      });
+      await payWithPaypal(page);
 
-    await expect.poll(() => pspNavigations.length).toBe(1);
-    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
-      comments: 'Arrival late at night',
-    });
-  });
+      await expect.poll(() => pspNavigations.length).toBe(1);
+      expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
+        comments: 'Arrival late at night',
+      });
+    },
+  );
 
   test('a provider requiring comments shows them without the feature', async ({ page, api }) => {
     api.use(

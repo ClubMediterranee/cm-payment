@@ -31,7 +31,7 @@ test.describe('Billing address', () => {
       await expect(page.getByRole('textbox', { name: 'First Name' })).toHaveValue('Jeanne');
       await expect(page.getByRole('textbox', { name: 'Street' })).toHaveValue('1 rue de la Paix');
       await captureForDocs(page, {
-        screen: 'screen-page-paiement',
+        screen: 'screen-page-paiement-psp',
         view: 'adresse-facturation',
         zones: {
           'billing-address': blockOf(

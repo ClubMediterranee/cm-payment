@@ -69,7 +69,7 @@ test.describe('Payment API errors', () => {
 
     await expect(formError(page)).toContainText('This booking cannot be paid', { timeout: 20_000 });
     await captureForDocs(page, {
-      screen: 'screen-page-paiement',
+      screen: 'screen-page-paiement-erreurs',
       view: 'erreur-formulaire',
       zones: {
         'form-error': formError(page),
@@ -102,7 +102,7 @@ test.describe('Payment API errors', () => {
 
       await expect(page.getByText('This booking is already paid')).toBeVisible();
       await captureForDocs(page, {
-        screen: 'screen-page-paiement',
+        screen: 'screen-page-paiement-erreurs',
         view: 'erreur-paiement',
         zones: { 'payment-error': page.getByText('This booking is already paid') },
       });
@@ -150,7 +150,7 @@ test.describe('Stay errors', () => {
 
       await expect(page.getByRole('heading', { name: 'Booking not found' })).toBeVisible();
       await captureForDocs(page, {
-        screen: 'screen-page-paiement',
+        screen: 'screen-page-paiement-erreurs',
         view: 'sejour-introuvable',
         zones: { 'stay-error': page.getByRole('heading', { name: 'Booking not found' }) },
       });

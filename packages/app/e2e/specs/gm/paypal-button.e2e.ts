@@ -2,6 +2,7 @@ import { paymentConfig, providersByIssuer, redirectProvider, route } from '../..
 import { expect, test } from '../../fixtures';
 import { reply } from '../../mocks/api';
 import { acceptTerms, chooseSchedule, openPayment, submitButton } from '../../support/app';
+import { captureForDocs, DOCS_TAG } from '../../support/docs';
 
 /**
  * The HiPay PayPal button (`is_paypal_button_enabled`) replaces the submit button once the form is valid. The HiPay
@@ -50,22 +51,27 @@ test.describe('HiPay PayPal button', () => {
     await expect(page.getByRole('button', { name: 'PayPal (stub)' })).toHaveCount(0);
   });
 
-  test('pays with the PayPal order authorized in the button', async ({
-    page,
-    api,
-    pspNavigations,
-  }) => {
-    await openPayment(page);
-    await chooseSchedule(page, 'Pay in full today');
-    await acceptTerms(page);
+  test(
+    'pays with the PayPal order authorized in the button',
+    { tag: DOCS_TAG },
+    async ({ page, api, pspNavigations }) => {
+      await openPayment(page);
+      await chooseSchedule(page, 'Pay in full today');
+      await acceptTerms(page);
 
-    await expect(submitButton(page)).toHaveCount(0);
-    await page.getByRole('button', { name: 'PayPal (stub)' }).click();
+      await expect(submitButton(page)).toHaveCount(0);
+      await captureForDocs(page, {
+        screen: 'screen-page-paiement-psp',
+        view: 'bouton-paypal',
+        zones: { 'paypal-button': page.getByRole('button', { name: 'PayPal (stub)' }) },
+      });
+      await page.getByRole('button', { name: 'PayPal (stub)' }).click();
 
-    await expect.poll(() => pspNavigations.length).toBe(1);
-    expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
-      provider_id: 'MHIPAYPP',
-      token: 'E2E-PAYPAL-ORDER',
-    });
-  });
+      await expect.poll(() => pspNavigations.length).toBe(1);
+      expect((await api.firstCall('/rest/payment_redirect', 'POST')).body).toMatchObject({
+        provider_id: 'MHIPAYPP',
+        token: 'E2E-PAYPAL-ORDER',
+      });
+    },
+  );
 });

@@ -21,12 +21,20 @@ test.describe('Routing', () => {
     await expect(page.getByRole('heading', { name: 'Payment', exact: true })).toBeVisible();
   });
 
-  test('a payment URL without callback_url is rejected as invalid', async ({ page, api }) => {
-    await page.goto(paymentUrl({ params: { callback_url: undefined } }));
+  test(
+    'a payment URL without callback_url is rejected as invalid',
+    { tag: DOCS_TAG },
+    async ({ page, api }) => {
+      await page.goto(paymentUrl({ params: { callback_url: undefined } }));
 
-    await expect(page).toHaveURL(/\/400\?error=invalid_parameters$/);
-    expect(api.callsTo(/^\/rest\/action_resolver/)).toEqual([]);
-  });
+      await expect(page).toHaveURL(/\/400\?error=invalid_parameters$/);
+      await captureForDocs(page, {
+        screen: 'screen-page-paiement-erreurs',
+        view: 'parametres-invalides',
+      });
+      expect(api.callsTo(/^\/rest\/action_resolver/)).toEqual([]);
+    },
+  );
 
   test('a payment URL with an invalid locale is rejected as invalid', async ({ page, api }) => {
     await page.goto(paymentUrl({ type: 'proposal', params: { locale: 'french' } }));

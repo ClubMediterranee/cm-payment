@@ -24,7 +24,7 @@ test.describe('Seller: contact choice', () => {
       );
       await expect(page.getByRole('radio', { name: 'By Phone' })).toHaveCount(0);
       await captureForDocs(page, {
-        screen: 'screen-page-paiement',
+        screen: 'screen-page-paiement-vendeur',
         view: 'lien-paiement',
         zones: {
           providers: page.getByRole('radiogroup'),
@@ -51,7 +51,7 @@ test.describe('Seller: contact choice', () => {
     await page.getByText('By SMS', { exact: true }).click();
     await expect(page.getByRole('textbox', { name: 'Mobile phone' })).toHaveValue('+33612345678');
     await captureForDocs(page, {
-      screen: 'screen-page-paiement',
+      screen: 'screen-page-paiement-vendeur',
       view: 'lien-paiement-sms',
       zones: {
         contact: blockOf(page, page.getByText('By Email'), page.getByText('By SMS')),
@@ -79,7 +79,7 @@ test.describe('Seller: contact choice', () => {
       await chooseProvider(page, 'Send a card payment link');
       await page.getByText('By Phone', { exact: true }).click();
       await captureForDocs(page, {
-        screen: 'screen-page-paiement',
+        screen: 'screen-page-paiement-vendeur',
         view: 'paiement-telephone',
         zones: { contact: blockOf(page, page.getByText('By Email'), page.getByText('By Phone')) },
       });

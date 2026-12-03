@@ -2,6 +2,7 @@ import { BOOKING_ID, PROPOSAL_ID } from '../data/api';
 import { expect, test } from '../fixtures';
 import { ACCESS_TOKEN } from '../mocks/oidc';
 import { openPayment, paymentForm, paymentUrl } from '../support/app';
+import { captureForDocs, DOCS_TAG } from '../support/docs';
 
 const LOGINS = [
   { issuer: 'gm', host: 'gm-idp.e2e.test', clientId: 'e2e-gm-client', apiKey: 'e2e.gm-ca.api-key' },
@@ -130,18 +131,27 @@ test.describe('Login errors', () => {
   test.describe('the IdP denies the authorization', () => {
     test.use({ idpOptions: { authorizeError: 'access_denied' } });
 
-    test('stays on the sign-in callback without calling the payment API', async ({ page, api }) => {
-      await page.goto(paymentUrl());
+    test(
+      'stays on the sign-in callback without calling the payment API',
+      { tag: DOCS_TAG },
+      async ({ page, api }) => {
+        await page.goto(paymentUrl());
 
-      await expect(page).toHaveURL(/\/gm\/signin_redirect\?error=access_denied/);
-      // No login message: the stay header fails without a customer and the app error boundary shows its fallback
-      // (see the change design.md).
-      await expect(page.getByText('Something went wrong')).toBeVisible();
-      await expect(paymentForm(page)).toHaveCount(0);
-      expect(api.callsTo(/^\/rest\/(action_resolver|payment_providers|payment_redirect)/)).toEqual(
-        [],
-      );
-    });
+        await expect(page).toHaveURL(/\/gm\/signin_redirect\?error=access_denied/);
+        // No login message: the stay header fails without a customer and the app error boundary shows its fallback
+        // (see the change design.md).
+        await expect(page.getByText('Something went wrong')).toBeVisible();
+        await captureForDocs(page, {
+          screen: 'screen-page-paiement-erreurs',
+          view: 'erreur-connexion',
+          zones: { 'login-error': page.getByText('Something went wrong') },
+        });
+        await expect(paymentForm(page)).toHaveCount(0);
+        expect(
+          api.callsTo(/^\/rest\/(action_resolver|payment_providers|payment_redirect)/),
+        ).toEqual([]);
+      },
+    );
   });
 
   test.describe('the token exchange fails', () => {
