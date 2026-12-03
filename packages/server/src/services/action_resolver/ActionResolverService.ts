@@ -1,19 +1,28 @@
 import { Inject, Service } from '@tsed/di';
+import { Forbidden } from '@tsed/exceptions';
 
 import { getV3CustomersCustomerIdBookingsBookingId } from '../../infra/api/__generated__/index.js';
 import {
   Action,
   BookingStatus,
+  CustomerBookingModelV3,
+  CustomerBookingPaymentStatusModel,
   CustomerBookingStayModelV2,
 } from '../../infra/api/__generated__/index.js';
 import { daysUntilToday } from '../../utils/daysUntilToday.js';
 import { parseApiDate } from '../../utils/parseApiDate.js';
 import { ResourceRef } from '../../utils/types.js';
 import { PaymentConfigService } from '../payment_config/PaymentConfigService.js';
+import { OidcIssuerTypes } from '../payment_config/types.js';
 import { PaymentSchedulesService } from '../payment_schedules/PaymentSchedulesService.js';
 import { ActionResolverValidationError } from './errors.js';
 
 const NO_LIMIT_DAYS = 999;
+const UPSELL_ACTIONS: Action[] = [
+  Action.PAYMENT_CART,
+  Action.PAYMENT_UPGRADE_ROOM,
+  Action.PAYMENT_SERVICES_IN_OPTION,
+];
 
 @Service()
 export class ActionResolverService {
@@ -44,6 +53,8 @@ export class ActionResolverService {
     }
 
     const booking = await getV3CustomersCustomerIdBookingsBookingId(customerId, id);
+    this.assertPaymentAllowed(booking, action, issuerType);
+
     const bookingStatus = booking?.booking_status;
 
     if (bookingStatus === BookingStatus.OPTION || bookingStatus === BookingStatus.EXPIRED) {
@@ -62,6 +73,23 @@ export class ActionResolverService {
     }
 
     return action && Object.values(Action).includes(action) ? action : Action.PAYMENT_SOLDE;
+  }
+
+  assertPaymentAllowed(
+    booking: Pick<CustomerBookingModelV3, 'allowed_to_pay' | 'payment_status'> | undefined,
+    action: Action | undefined,
+    issuerType: OidcIssuerTypes,
+  ) {
+    if (issuerType === OidcIssuerTypes.PARTNERS) {
+      return;
+    }
+
+    const isUnpaid = booking?.payment_status === CustomerBookingPaymentStatusModel.UNPAID;
+    const isUpsell = !!action && UPSELL_ACTIONS.includes(action);
+
+    if (booking?.allowed_to_pay !== true || !(isUnpaid || isUpsell)) {
+      throw new Forbidden('Online payment is not allowed for this booking');
+    }
   }
 
   private async isAllowedFreeDeposit({
