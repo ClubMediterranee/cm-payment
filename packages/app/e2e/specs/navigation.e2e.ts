@@ -1,8 +1,8 @@
-import { BOOKING_ID, route } from './data/api';
-import { expect, test } from './fixtures';
-import { frenchAppContent } from './data/content';
-import { reply } from './mocks/api';
-import { openPayment, paymentUrl } from './support/app';
+import { BOOKING_ID, route } from '../data/api';
+import { expect, test } from '../fixtures';
+import { frenchAppContent } from '../data/content';
+import { reply } from '../mocks/api';
+import { openPayment, paymentUrl } from '../support/app';
 
 test.describe('Routing', () => {
   test('an unknown page shows "not found"', async ({ page }) => {

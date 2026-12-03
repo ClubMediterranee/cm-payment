@@ -1,7 +1,7 @@
-import { BOOKING_ID, PROPOSAL_ID } from './data/api';
-import { expect, test } from './fixtures';
-import { ACCESS_TOKEN } from './mocks/oidc';
-import { openPayment, paymentUrl } from './support/app';
+import { BOOKING_ID, PROPOSAL_ID } from '../data/api';
+import { expect, test } from '../fixtures';
+import { ACCESS_TOKEN } from '../mocks/oidc';
+import { openPayment, paymentUrl } from '../support/app';
 
 const LOGINS = [
   { issuer: 'gm', host: 'gm-idp.e2e.test', clientId: 'e2e-gm-client', apiKey: 'e2e.gm-ca.api-key' },

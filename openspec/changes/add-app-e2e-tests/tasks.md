@@ -14,12 +14,12 @@
 
 ## 3. Scenarios
 
-- [x] 3.1 Login per issuer, session reuse and expiry, IdP errors (`auth.e2e.ts`)
-- [x] 3.2 Schedules, terms, GET/POST PSP redirect, proposal, actions, partial amount, BNPL, sellers (`payment.e2e.ts`)
-- [x] 3.3 Legacy theme (`legacy.e2e.ts`)
-- [x] 3.4 Providers per issuer (`providers.e2e.ts`)
-- [x] 3.5 API, stay and CMS errors (`errors.e2e.ts`)
-- [x] 3.6 Routing, locale and confirmation (`navigation.e2e.ts`)
+- [x] 3.1 Login per issuer, session reuse and expiry, IdP errors (`e2e/specs/auth.e2e.ts`)
+- [x] 3.2 Schedules, terms, GET/POST PSP redirect, proposal, actions, partial amount, BNPL, sellers (`e2e/specs/payment.e2e.ts`)
+- [x] 3.3 Legacy theme (`e2e/specs/legacy.e2e.ts`)
+- [x] 3.4 Providers per issuer (`e2e/specs/providers.e2e.ts`)
+- [x] 3.5 API, stay and CMS errors (`e2e/specs/errors.e2e.ts`)
+- [x] 3.6 Routing, locale and confirmation (`e2e/specs/navigation.e2e.ts`)
 
 ## 4. Tooling and CI
 

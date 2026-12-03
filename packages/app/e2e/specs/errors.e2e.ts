@@ -1,6 +1,6 @@
-import { providersByIssuer, route } from './data/api';
-import { expect, test } from './fixtures';
-import { reply } from './mocks/api';
+import { providersByIssuer, route } from '../data/api';
+import { expect, test } from '../fixtures';
+import { reply } from '../mocks/api';
 import {
   acceptTerms,
   chooseProvider,
@@ -8,7 +8,7 @@ import {
   openPayment,
   paymentUrl,
   submitButton,
-} from './support/app';
+} from '../support/app';
 
 const capsError = (status: number, code: string, message: string) => ({
   status,

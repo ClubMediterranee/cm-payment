@@ -9,7 +9,7 @@ const isCI = !!process.env.CI;
  * (see `e2e/fixtures.ts`), any other outgoing request is aborted, so the suite runs offline.
  */
 export default defineConfig({
-  testDir: './e2e',
+  testDir: './e2e/specs',
   testMatch: '**/*.e2e.ts',
   outputDir: './e2e-results/artifacts',
   fullyParallel: true,

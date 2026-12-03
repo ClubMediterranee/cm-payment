@@ -1,7 +1,7 @@
-import { PROVIDERS, providersByIssuer, route } from './data/api';
-import { expect, test } from './fixtures';
-import { reply } from './mocks/api';
-import { chooseSchedule, openPayment, type Issuer } from './support/app';
+import { PROVIDERS, providersByIssuer, route } from '../data/api';
+import { expect, test } from '../fixtures';
+import { reply } from '../mocks/api';
+import { chooseSchedule, openPayment, type Issuer } from '../support/app';
 
 /**
  * The eligible providers are computed by the server from the `x-issuer-type` header (the mock emulates its rule:

@@ -11,9 +11,9 @@ import {
   redirectResult,
   route,
   SCHEDULES,
-} from './data/api';
-import { expect, test } from './fixtures';
-import { reply } from './mocks/api';
+} from '../data/api';
+import { expect, test } from '../fixtures';
+import { reply } from '../mocks/api';
 import {
   acceptTerms,
   chooseBnpl,
@@ -21,7 +21,7 @@ import {
   chooseSchedule,
   openPayment,
   submitButton,
-} from './support/app';
+} from '../support/app';
 
 const ACTIONS = [
   'PAYMENT_CART',

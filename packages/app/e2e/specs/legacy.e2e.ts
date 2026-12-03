@@ -5,10 +5,10 @@ import {
   providersByIssuer,
   PSP_URL,
   route,
-} from './data/api';
-import { expect, test } from './fixtures';
-import { reply } from './mocks/api';
-import { acceptTerms, openPayment, submitButton } from './support/app';
+} from '../data/api';
+import { expect, test } from '../fixtures';
+import { reply } from '../mocks/api';
+import { acceptTerms, openPayment, submitButton } from '../support/app';
 
 test.describe('Payment (legacy theme)', () => {
   test.beforeEach(({ api }) => {
