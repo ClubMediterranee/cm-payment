@@ -1,0 +1,26 @@
+import { route, SCHEDULES } from '../../data/api';
+import { expect, test } from '../../fixtures';
+import { reply } from '../../mocks/api';
+import { chooseSchedule, openPayment, payWithPaypal } from '../../support/app';
+
+test.describe('Payment schedule choice', () => {
+  test('a single schedule is preselected', async ({ page, api, pspNavigations }) => {
+    api.use(route.schedules(reply([SCHEDULES.full])));
+    await openPayment(page);
+
+    await expect(page.getByRole('heading', { name: 'Choose the payment schedule' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Select this option' })).toHaveCount(0);
+    await payWithPaypal(page);
+
+    await expect.poll(() => pspNavigations.length).toBe(1);
+    expect(api.callsTo('/rest/payment_redirect', 'POST')[0].body).toMatchObject({ amount: '2000' });
+  });
+
+  test('the providers show up once a schedule is chosen', async ({ page }) => {
+    await openPayment(page);
+
+    await expect(page.getByRole('radiogroup', { name: 'How do you want to pay?' })).toBeHidden();
+    await chooseSchedule(page, 'Pay in full today');
+    await expect(page.getByRole('radiogroup', { name: 'How do you want to pay?' })).toBeVisible();
+  });
+});

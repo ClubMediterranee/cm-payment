@@ -59,3 +59,10 @@ const selectCard = (anchor: Locator) =>
 /** Ticks the terms and conditions of sale (the checkbox is visually hidden behind its label). */
 export const acceptTerms = (page: Page) =>
   page.getByText(/^I acknowledge that confirming my booking entails a payment obligation/).click();
+
+/** Picks PayPal, accepts the terms and submits the payment form. */
+export const payWithPaypal = async (page: Page) => {
+  await chooseProvider(page, 'Pay with PayPal');
+  await acceptTerms(page);
+  await submitButton(page).click();
+};

@@ -55,7 +55,9 @@ token.
 - **The PSP redirect is asserted, never followed**: `/rest/payment_redirect` returns a redirect to
   `https://psp.e2e.test/...`; the test waits for the navigation request to that host and checks its method/URL/body, and
   the deny-all route aborts it.
-- **Layout**: scenarios in `e2e/specs/` (Playwright `testDir`), shared code beside them: `e2e/fixtures.ts`,
+- **Layout**: scenarios in `e2e/specs/` (Playwright `testDir`), one payment business case per file in
+  `e2e/specs/payments/` (full payment, deposit, partial amount, BNPL, sellers, actions…) and
+  in `e2e/specs/providers/` (per issuer, single provider, no provider), shared code beside them: `e2e/fixtures.ts`,
   `e2e/mocks/` (IdP and API mocks), `e2e/data/` (payloads) and `e2e/support/` (page helpers).
 - **Fixtures** live in `e2e/data/` as builders typed with `packages/sdk/src/__generated__/index.schemas.ts` and
   `packages/app/src/__generated__` (deep-partial for the huge Club Med models), mirroring the Storybook mocks of
