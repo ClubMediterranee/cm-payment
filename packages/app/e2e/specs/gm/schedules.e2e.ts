@@ -2,7 +2,7 @@ import { route, SCHEDULES } from '../../data/api';
 import { expect, test } from '../../fixtures';
 import { reply } from '../../mocks/api';
 import { chooseSchedule, openPayment, payWithPaypal } from '../../support/app';
-import { captureForDocs, DOCS_TAG } from '../../support/docs';
+import { blockOf, captureForDocs, DOCS_TAG } from '../../support/docs';
 
 test.describe('Payment schedule choice', () => {
   test(
@@ -31,10 +31,21 @@ test.describe('Payment schedule choice', () => {
     },
   );
 
-  test('the providers show up once a schedule is chosen', async ({ page }) => {
+  test('the providers show up once a schedule is chosen', { tag: DOCS_TAG }, async ({ page }) => {
     await openPayment(page);
 
     await expect(page.getByRole('radiogroup', { name: 'How do you want to pay?' })).toBeHidden();
+    await captureForDocs(page, {
+      screen: 'screen-page-paiement-validations',
+      view: 'echeancier-a-choisir',
+      zones: {
+        schedules: blockOf(
+          page,
+          page.getByText('Pay in full today', { exact: true }),
+          page.getByText('Pay in 2x', { exact: true }),
+        ),
+      },
+    });
     await chooseSchedule(page, 'Pay in full today');
     await expect(page.getByRole('radiogroup', { name: 'How do you want to pay?' })).toBeVisible();
   });

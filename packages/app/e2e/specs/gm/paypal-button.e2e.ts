@@ -2,7 +2,7 @@ import { paymentConfig, providersByIssuer, redirectProvider, route } from '../..
 import { expect, test } from '../../fixtures';
 import { reply } from '../../mocks/api';
 import { acceptTerms, chooseSchedule, openPayment, submitButton } from '../../support/app';
-import { captureForDocs, DOCS_TAG } from '../../support/docs';
+import { blockOf, captureForDocs, DOCS_TAG } from '../../support/docs';
 
 /**
  * The HiPay PayPal button (`is_paypal_button_enabled`) replaces the submit button once the form is valid. The HiPay
@@ -43,13 +43,25 @@ test.describe('HiPay PayPal button', () => {
     );
   });
 
-  test('the submit button is disabled until the form is valid', async ({ page }) => {
-    await openPayment(page);
-    await chooseSchedule(page, 'Pay in full today');
+  test(
+    'the submit button is disabled until the form is valid',
+    { tag: DOCS_TAG },
+    async ({ page }) => {
+      await openPayment(page);
+      await chooseSchedule(page, 'Pay in full today');
 
-    await expect(submitButton(page)).toBeDisabled();
-    await expect(page.getByRole('button', { name: 'PayPal (stub)' })).toHaveCount(0);
-  });
+      await expect(submitButton(page)).toBeDisabled();
+      await captureForDocs(page, {
+        screen: 'screen-page-paiement-validations',
+        view: 'bouton-grise',
+        zones: {
+          providers: blockOf(page, page.getByRole('heading', { name: 'How do you want to pay?' })),
+          'submit-disabled': submitButton(page),
+        },
+      });
+      await expect(page.getByRole('button', { name: 'PayPal (stub)' })).toHaveCount(0);
+    },
+  );
 
   test(
     'pays with the PayPal order authorized in the button',

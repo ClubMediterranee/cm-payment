@@ -111,18 +111,23 @@ test.describe('Payment API errors', () => {
     },
   );
 
-  test('payment redirect 500 without a body: shows the default message', async ({
-    page,
-    api,
-    pspNavigations,
-  }) => {
-    api.use(route.redirect({ status: 500, body: '' }));
-    await openPayment(page);
-    await pay(page);
+  test(
+    'payment redirect 500 without a body: shows the default message',
+    { tag: DOCS_TAG },
+    async ({ page, api, pspNavigations }) => {
+      api.use(route.redirect({ status: 500, body: '' }));
+      await openPayment(page);
+      await pay(page);
 
-    await expect(page.getByText(DEFAULT_ERROR)).toBeVisible();
-    expect(pspNavigations).toEqual([]);
-  });
+      await expect(page.getByText(DEFAULT_ERROR)).toBeVisible();
+      await captureForDocs(page, {
+        screen: 'screen-page-paiement-erreurs',
+        view: 'erreur-paiement-defaut',
+        zones: { 'payment-error': page.getByText(DEFAULT_ERROR) },
+      });
+      expect(pspNavigations).toEqual([]);
+    },
+  );
 
   test('payment redirect network failure: shows the default message', async ({
     page,
@@ -159,23 +164,38 @@ test.describe('Stay errors', () => {
     },
   );
 
-  test('unknown proposal (404): shows the server message instead of the form', async ({
-    page,
-    api,
-  }) => {
-    api.use(route.proposal(capsError(404, 'NOT_FOUND', 'Proposal not found')));
-    await page.goto(paymentUrl({ type: 'proposal', id: '999' }));
+  test(
+    'unknown proposal (404): shows the server message instead of the form',
+    { tag: DOCS_TAG },
+    async ({ page, api }) => {
+      api.use(route.proposal(capsError(404, 'NOT_FOUND', 'Proposal not found')));
+      await page.goto(paymentUrl({ type: 'proposal', id: '999' }));
 
-    await expect(page.getByRole('heading', { name: 'Proposal not found' })).toBeVisible();
-    await expect(paymentForm(page)).toHaveCount(0);
-  });
+      await expect(page.getByRole('heading', { name: 'Proposal not found' })).toBeVisible();
+      await captureForDocs(page, {
+        screen: 'screen-page-paiement-erreurs',
+        view: 'proposition-introuvable',
+        zones: { 'stay-error': page.getByRole('heading', { name: 'Proposal not found' }) },
+      });
+      await expect(paymentForm(page)).toHaveCount(0);
+    },
+  );
 
-  test('stay API down (500 without body): shows the generic error', async ({ page, api }) => {
-    api.use(route.booking({ status: 500, body: '' }));
-    await page.goto(paymentUrl());
+  test(
+    'stay API down (500 without body): shows the generic error',
+    { tag: DOCS_TAG },
+    async ({ page, api }) => {
+      api.use(route.booking({ status: 500, body: '' }));
+      await page.goto(paymentUrl());
 
-    await expect(page.getByRole('heading', { name: 'Something went wrong' })).toBeVisible();
-  });
+      await expect(page.getByRole('heading', { name: 'Something went wrong' })).toBeVisible();
+      await captureForDocs(page, {
+        screen: 'screen-page-paiement-erreurs',
+        view: 'sejour-indisponible',
+        zones: { 'stay-error': page.getByRole('heading', { name: 'Something went wrong' }) },
+      });
+    },
+  );
 });
 
 test.describe('CMS content errors', () => {

@@ -57,7 +57,7 @@ test.describe('Donation', () => {
     },
   );
 
-  test('the donation terms must be accepted to confirm it', async ({ page }) => {
+  test('the donation terms must be accepted to confirm it', { tag: DOCS_TAG }, async ({ page }) => {
     await openPayment(page, { params: { action: 'PAYMENT_RESA' } });
 
     await donationSwitch(page).click();
@@ -67,6 +67,13 @@ test.describe('Donation', () => {
     await expect(
       page.getByText('Please accept the terms and conditions of your donation'),
     ).toBeVisible();
+    await captureForDocs(page, {
+      screen: 'screen-page-paiement-validations',
+      view: 'don-sans-conditions',
+      zones: {
+        'donation-error': page.getByText('Please accept the terms and conditions of your donation'),
+      },
+    });
   });
 
   test('no donation is sent when the switch stays off', async ({ page, api, pspNavigations }) => {

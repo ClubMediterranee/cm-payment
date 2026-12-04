@@ -6,12 +6,17 @@ import { openPayment, paymentUrl } from '../support/app';
 import { captureForDocs, DOCS_TAG } from '../support/docs';
 
 test.describe('Routing', () => {
-  test('an unknown page shows "not found"', async ({ page }) => {
+  test('an unknown page shows "not found"', { tag: DOCS_TAG }, async ({ page }) => {
     // Known gap: on a fresh session (no payment parameters stored yet) the page stays on the loader.
     await openPayment(page, { type: 'proposal' });
     await page.goto('/gm/unknown');
 
     await expect(page.getByText('404 not found')).toBeVisible();
+    await captureForDocs(page, {
+      screen: 'screen-page-paiement-erreurs',
+      view: 'page-introuvable',
+      zones: { 'not-found': page.getByText('404 not found') },
+    });
   });
 
   test('a partial CMS wording falls back to the default one', async ({ page, api }) => {
@@ -177,12 +182,21 @@ test.describe('Confirmation', () => {
     expect(idp.authorizeRequests[0].host).toBe('go-idp.e2e.test');
   });
 
-  test('a seller confirmation requires the seller login', async ({ page, idp }) => {
-    await page.goto(confirmationUrl('go', 'OK'));
+  test(
+    'a seller confirmation requires the seller login',
+    { tag: DOCS_TAG },
+    async ({ page, idp }) => {
+      await page.goto(confirmationUrl('go', 'OK'));
 
-    await expect(page.getByRole('heading', { name: 'Payment confirmation - GO' })).toBeVisible();
-    expect(idp.authorizeRequests).toHaveLength(1);
-  });
+      await expect(page.getByRole('heading', { name: 'Payment confirmation - GO' })).toBeVisible();
+      await captureForDocs(page, {
+        screen: 'screen-confirmation-paiement',
+        view: 'validee-vendeur',
+        zones: { title: page.getByRole('heading', { name: 'Payment confirmation - GO' }) },
+      });
+      expect(idp.authorizeRequests).toHaveLength(1);
+    },
+  );
 
   test('uses the CMS wording', async ({ page, api }) => {
     api.use(route.content(reply({ app: frenchAppContent })));

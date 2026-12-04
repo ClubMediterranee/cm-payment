@@ -4,6 +4,7 @@
  *   pnpm --filter @clubmed/app test:e2e:docs      # takes the captures (e2e-docs/captures)
  *   pnpm --filter @clubmed/app docs:kb-screens    # writes e2e-docs/kb/<screen>.md
  *   pnpm --filter @clubmed/app docs:kb-screens --upload <link> [--proposal <iid>] [--dry-run]
+ *   pnpm --filter @clubmed/app docs:kb-screens --screens <screen>,<screen> …   # only these screens (unchanged ones stay)
  *
  * Each screen document (`e2e/docs/screens/<screen>.md`, or the published version downloaded into `--base <dir>` so
  * that the reviewers' changes are kept) gets, in place of its previous drawing, one `html view=<view>` block per
@@ -37,6 +38,7 @@ const { values: args } = parseArgs({
     upload: { type: 'string' },
     proposal: { type: 'string' },
     'dry-run': { type: 'boolean', default: false },
+    screens: { type: 'string' },
   },
 });
 
@@ -96,7 +98,10 @@ if (!existsSync(capturesDir)) {
 }
 await mkdir(outDir, { recursive: true });
 
-const screens = (await readdir(capturesDir)).sort();
+const only = args.screens?.split(',');
+const screens = (await readdir(capturesDir))
+  .filter((screen) => !only || only.includes(screen))
+  .sort();
 const built: { screen: string; markdown: string }[] = [];
 for (const screen of screens) {
   const source = join(args.base, `${screen}.md`);

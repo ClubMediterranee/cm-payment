@@ -58,6 +58,36 @@ views:
         input: true
         description: 'Le canal du lien (« By SMS », « By Email ») et le contact du client.'
         rules: [RG-003]
+  - id: acompte
+    title: 'Acompte (GM, ancien thème)'
+    description: "Le client GM choisit « I pay today, at no charge, a deposit of 500,00 € » au lieu de la totalité : seul l'acompte part au PSP."
+    metadata: { test: 'gm/legacy/deposit.e2e.ts › Payment (legacy theme) › pays the deposit' }
+    zones:
+      - id: deposit
+        label: 'I pay today, at no charge, a deposit of 500,00 €'
+        kind: field
+        input: true
+        description: "L'acompte proposé par l'échéancier, à la place de la totalité choisie d'office."
+        rules: [RG-004]
+  - id: montant-libre
+    title: 'Montant libre (GM, ancien thème)'
+    description: "Avec l'action PAYMENT_PARTIAL, le client saisit le montant à payer (700 € sur un reste de 1 500 €)."
+    metadata:
+      {
+        test: 'gm/legacy/partial-amount.e2e.ts › Payment options (legacy theme) › pays a free amount (PAYMENT_PARTIAL)',
+      }
+    zones:
+      - id: amount
+        label: 'amount'
+        kind: field
+        input: true
+        description: 'Le montant saisi, envoyé tel quel (`amount`) avec l’action PAYMENT_PARTIAL.'
+        rules: [RG-004]
+  - id: proposition
+    title: 'Proposition (GM, ancien thème)'
+    description: 'Une proposition GM se paie sans connexion, avec la même page que la réservation.'
+    metadata:
+      { test: 'gm/legacy/proposal.e2e.ts › Payment options (legacy theme) › pays a GM proposal' }
 rules:
   - id: RG-001
     text: "L'ancien thème s'affiche quand la configuration CAPS le demande (`theme: legacy`) ou ne donne pas de thème."
@@ -70,6 +100,10 @@ rules:
     text: 'Le vendeur choisit le contact du client dans « How would you like to be contacted? » ; le lien part par SMS (modèle 4) ou par e-mail, comme dans le thème actuel.'
     source: 'e2e/specs/seller/legacy/contact-choice.e2e.ts'
     zones: [contact]
+  - id: RG-004
+    text: "L'acompte et le montant libre (action PAYMENT_PARTIAL) se choisissent comme dans le thème actuel ; seul le montant choisi part au PSP (`amount`)."
+    source: 'e2e/specs/gm/legacy/deposit.e2e.ts ; gm/legacy/partial-amount.e2e.ts'
+    zones: [deposit, amount]
 caveats:
   - text: 'Les captures viennent des tests E2E : données de test, appels simulés, libellés par défaut en anglais (le CMS fournit les libellés réels de chaque langue).'
     kind: e2e

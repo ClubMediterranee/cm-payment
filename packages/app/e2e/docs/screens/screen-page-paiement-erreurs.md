@@ -86,6 +86,55 @@ views:
         kind: message
         description: "Le message générique de l'application, seul sur la page."
         rules: [RG-004]
+  - id: erreur-paiement-defaut
+    title: 'Paiement en échec, sans message du serveur'
+    description: "L'envoi du paiement échoue sans message (erreur 500 sans corps, coupure réseau) : « An error occurred, please try again later. » s'affiche sous le formulaire et le client reste sur la page."
+    metadata:
+      {
+        test: 'errors.e2e.ts › Payment API errors › payment redirect 500 without a body: shows the default message',
+      }
+    zones:
+      - id: payment-error
+        label: 'An error occurred, please try again later.'
+        kind: message
+        description: 'Le message par défaut, quand le serveur ne donne pas de message.'
+        rules: [RG-001]
+  - id: proposition-introuvable
+    title: 'Proposition introuvable'
+    description: "La proposition est inconnue : comme pour une réservation, seul le message brut du serveur s'affiche (« Proposal not found »), sans formulaire."
+    metadata:
+      {
+        test: 'errors.e2e.ts › Stay errors › unknown proposal (404): shows the server message instead of the form',
+      }
+    zones:
+      - id: stay-error
+        label: 'Proposal not found'
+        kind: message
+        description: 'Message du serveur, seul sur la page.'
+        rules: [RG-002]
+  - id: sejour-indisponible
+    title: 'API du séjour indisponible'
+    description: "L'API du séjour répond en erreur sans message : la page n'affiche que « Something went wrong »."
+    metadata:
+      {
+        test: 'errors.e2e.ts › Stay errors › stay API down (500 without body): shows the generic error',
+      }
+    zones:
+      - id: stay-error
+        label: 'Something went wrong'
+        kind: message
+        description: "Le message générique de l'application, seul sur la page."
+        rules: [RG-002]
+  - id: page-introuvable
+    title: 'Page inconnue'
+    description: "Une adresse inconnue de l'application (`/gm/unknown`) n'affiche que « 404 not found », sans en-tête ni lien de retour."
+    metadata: { test: 'navigation.e2e.ts › Routing › an unknown page shows "not found"' }
+    zones:
+      - id: not-found
+        label: '404 not found'
+        kind: message
+        description: 'Le texte brut de la page introuvable.'
+        rules: [RG-005]
 transitions:
   - {
       from: erreur-formulaire,
@@ -113,6 +162,10 @@ rules:
     source: 'e2e/specs/auth.e2e.ts › Login errors'
     zones: [login-error]
     metadata: { status: anomaly, issue: 'kb://caps/erreur-connexion-sans-message' }
+  - id: RG-005
+    text: "Une adresse inconnue de l'application affiche « 404 not found » ; sur une session neuve (sans paramètres de paiement mémorisés), la page reste sur le chargement."
+    source: 'e2e/specs/navigation.e2e.ts › Routing'
+    zones: [not-found]
 caveats:
   - text: 'Les captures viennent des tests E2E : données de test, appels simulés, libellés par défaut en anglais (le CMS fournit les libellés réels de chaque langue).'
     kind: e2e
@@ -122,4 +175,7 @@ caveats:
   - text: "« Adresse de paiement invalide » : aucune page dédiée n'existe pour `/400` ; message attendu à confirmer avec le PO Paiement."
     kind: to-confirm
     view: parametres-invalides
+  - text: '« Page inconnue » : texte brut sans mise en page, et chargement sans fin sur une session neuve ; comportement attendu à confirmer avec le PO Paiement.'
+    kind: to-confirm
+    view: page-introuvable
 ---

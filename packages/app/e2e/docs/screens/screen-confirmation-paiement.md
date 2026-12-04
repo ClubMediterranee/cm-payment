@@ -56,6 +56,17 @@ views:
         kind: message
         description: 'Résultat du paiement.'
         rules: [RG-001]
+  - id: validee-vendeur
+    title: 'Paiement validé (vendeur)'
+    description: 'La même confirmation pour un vendeur GO, après sa connexion sur OIDC GO : « Payment confirmation - GO ».'
+    metadata:
+      { test: 'navigation.e2e.ts › Confirmation › a seller confirmation requires the seller login' }
+    zones:
+      - id: title
+        label: 'Payment confirmation - GO'
+        kind: block
+        description: "Titre de la page, suivi du code de l'émetteur du vendeur (GO, PARTNERS)."
+        rules: [RG-003]
 transitions:
   - { from: validee, on: 'retour du PSP', to: validee, when: 'payment_status=OK' }
   - { from: echouee, on: 'retour du PSP', to: echouee, when: 'tout autre statut' }

@@ -82,6 +82,19 @@ views:
         kind: block
         description: 'Le QR code du paiement, affiché tant que le statut est en attente.'
         rules: [RG-004]
+  - id: chargement
+    title: 'Envoi vers le PSP en cours'
+    description: "Pendant l'envoi du paiement (ici PayPal), un chargement couvre la page. Si le client revient du PSP avec le bouton « retour » du navigateur, la page restaurée masque ce chargement et le formulaire redevient utilisable."
+    metadata:
+      {
+        test: 'gm/return-from-psp.e2e.ts › the loader is hidden when the page is shown again (back from the PSP)',
+      }
+    zones:
+      - id: loader
+        label: 'Chargement'
+        kind: block
+        description: "Affiché de l'envoi du paiement jusqu'au départ vers le PSP ; masqué au retour par le bouton « retour »."
+        rules: [RG-005]
 transitions:
   - {
       from: paiement-iframe,
@@ -113,9 +126,16 @@ rules:
     text: "WeChat Pay : le QR code reste affiché tant que le statut du paiement est en attente, puis la page part vers l'adresse de retour."
     source: 'e2e/specs/gm/wechat.e2e.ts'
     zones: [qr]
+  - id: RG-005
+    text: "Un chargement couvre la page pendant l'envoi du paiement ; une page restaurée par le bouton « retour » du navigateur (retour du PSP) le masque."
+    source: 'e2e/specs/gm/return-from-psp.e2e.ts'
+    zones: [loader]
 caveats:
   - text: 'Les captures viennent des tests E2E : données de test, appels simulés, libellés par défaut en anglais (le CMS fournit les libellés réels de chaque langue).'
     kind: e2e
   - text: 'Les champs de carte hébergés par le PSP (Cybersource, HiPay, Ixopay) et Uplift ne sont pas dessinés : ils chargent le SDK du PSP, hors des tests E2E.'
     kind: e2e
+  - text: '« Envoi vers le PSP en cours » : le flou du chargement ne couvre pas le dernier moyen de la liste (« Pay with Alipay » reste net) ; à confirmer.'
+    kind: to-confirm
+    view: chargement
 ---

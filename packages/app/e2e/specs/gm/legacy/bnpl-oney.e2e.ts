@@ -8,13 +8,14 @@ import {
 import { expect, test } from '../../../fixtures';
 import { reply } from '../../../mocks/api';
 import { openPayment } from '../../../support/app';
+import { captureForDocs, DOCS_TAG } from '../../../support/docs';
 
 test.describe('Payment (legacy theme)', () => {
   test.beforeEach(({ api }) => {
     api.use(route.config(reply(paymentConfig('legacy'))));
   });
 
-  test('simulates the Oney instalments', async ({ page, api }) => {
+  test('simulates the Oney instalments', { tag: DOCS_TAG }, async ({ page, api }) => {
     api.use(
       route.providers(providersByIssuer({ gm: [GM_PROVIDERS.paypal] }, [oneyProvider()])),
       route.simulation(
@@ -33,6 +34,10 @@ test.describe('Payment (legacy theme)', () => {
     await expect
       .poll(() => api.callsTo('/rest/payment_providers/EHIPAYBNPL/simulation').length)
       .toBeGreaterThan(0);
+    await captureForDocs(page, {
+      screen: 'screen-page-paiement-ancien-theme-options',
+      view: 'oney',
+    });
     const simulation = await api.firstCall('/rest/payment_providers/EHIPAYBNPL/simulation');
     expect(simulation.url.searchParams.get('payment_amount')).toBe('2000');
   });

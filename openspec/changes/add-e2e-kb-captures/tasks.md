@@ -24,3 +24,10 @@
 - [x] 4.4 Update the journeys (view links, OIDC GM / OIDC GO, options) and add the options journey, in proposal caps !6
 - [x] 4.5 Upload the screens to caps !6 (dry run, then for real) and check each KB page opens
 - [x] 4.6 `pnpm test:e2e:docs`, `pnpm test:e2e`, `pnpm check`, `pnpm lint`, `pnpm fmt:check` pass
+
+## 5. Capture every screen variant of the journeys
+
+- [x] 5.1 Capture the remaining variants: validation messages (free amount, donation terms, billing address), intermediate states (schedule to choose, greyed submit, loader), error variants (default message, unknown proposal, stay API down, unknown page), phone disabled for a transfer, seller confirmation, legacy deposit, free amount, proposal, billing address, Oney and donation
+- [x] 5.2 Add the screens `screen-page-paiement-validations` and `screen-page-paiement-ancien-theme-options`, and describe the new views in the other drafts (each under 950 KB)
+- [x] 5.3 Add `--screens` to the builder to send only the changed screens; upload them to caps !8 (dry run, then for real)
+- [x] 5.4 `pnpm test:e2e:docs`, `pnpm test:e2e`, `pnpm check`, `pnpm lint`, `pnpm fmt:check` pass

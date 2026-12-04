@@ -95,11 +95,20 @@ test.describe('Seller: contact choice', () => {
     },
   );
 
-  test('the phone call is disabled for a provider other than a credit card', async ({ page }) => {
-    await openPayment(page, { issuer: 'go', params: { reference: 'CALL-1' } });
-    await chooseSchedule(page, 'Pay in full today');
-    await chooseProvider(page, 'Send a bank transfer link');
+  test(
+    'the phone call is disabled for a provider other than a credit card',
+    { tag: DOCS_TAG },
+    async ({ page }) => {
+      await openPayment(page, { issuer: 'go', params: { reference: 'CALL-1' } });
+      await chooseSchedule(page, 'Pay in full today');
+      await chooseProvider(page, 'Send a bank transfer link');
 
-    await expect(page.getByRole('radio', { name: 'By Phone' })).toBeDisabled();
-  });
+      await expect(page.getByRole('radio', { name: 'By Phone' })).toBeDisabled();
+      await captureForDocs(page, {
+        screen: 'screen-page-paiement-vendeur',
+        view: 'telephone-desactive',
+        zones: { contact: blockOf(page, page.getByText('By Email'), page.getByText('By Phone')) },
+      });
+    },
+  );
 });

@@ -62,3 +62,10 @@ and rules to the drawing.
 - New findings: an invalid payment URL (`/400?error=invalid_parameters`) shows only « Something went wrong »; with no
   eligible provider, nothing tells the GM why; in the legacy theme, Alipay takes the PayPal wording. Left « à confirmer »
   in the screens (no ticket yet).
+- The published screens of !6 only differ from the drafts by the `owners` the server adds: the drafts stay the base.
+- The variants (caps !8) add the screens `-validations` and `-ancien-theme-options`. New findings left « à confirmer »:
+  the terms error shows in red as soon as the form opens (PayPal button), the legacy Oney simulation reads « 2th / 3th
+  due date » and shows the simulated amounts as euros, the legacy donation is added to the schedule amounts, the loader
+  blur does not cover the last provider, and an unknown page shows only « 404 not found ».
+- The client journey has another open proposal (caps !7): it was not edited in !8 to avoid a conflict; the new screens
+  cite the journeys in `related`.

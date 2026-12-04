@@ -62,19 +62,28 @@ test.describe('Billing address', () => {
     },
   );
 
-  test('the required fields must be filled before paying', async ({ page, api }) => {
-    await openPayment(page);
-    await chooseSchedule(page, 'Pay in full today');
-    await page.getByText('Pay by card').click();
+  test(
+    'the required fields must be filled before paying',
+    { tag: DOCS_TAG },
+    async ({ page, api }) => {
+      await openPayment(page);
+      await chooseSchedule(page, 'Pay in full today');
+      await page.getByText('Pay by card').click();
 
-    await page.getByRole('textbox', { name: 'First Name' }).fill('Jeanne');
-    await acceptTerms(page);
-    await submitButton(page).click();
+      await page.getByRole('textbox', { name: 'First Name' }).fill('Jeanne');
+      await acceptTerms(page);
+      await submitButton(page).click();
 
-    // No error text: the first empty required field is outlined in red and focused.
-    await expect(page.getByRole('textbox', { name: 'Last Name' })).toBeFocused();
-    expect(api.callsTo('/rest/payment_redirect', 'POST')).toEqual([]);
-  });
+      // No error text: the first empty required field is outlined in red and focused.
+      await expect(page.getByRole('textbox', { name: 'Last Name' })).toBeFocused();
+      await captureForDocs(page, {
+        screen: 'screen-page-paiement-validations',
+        view: 'adresse-incomplete',
+        zones: { 'billing-required': page.getByRole('textbox', { name: 'Last Name' }) },
+      });
+      expect(api.callsTo('/rest/payment_redirect', 'POST')).toEqual([]);
+    },
+  );
 
   test('changing the country loads the schema of the new country', async ({ page, api }) => {
     await openPayment(page);

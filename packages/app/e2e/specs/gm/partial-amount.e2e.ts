@@ -45,28 +45,39 @@ test.describe('PAYMENT_PARTIAL: free amount', () => {
     },
   );
 
-  test('rejects an amount of 0', async ({ page, api }) => {
+  test('rejects an amount of 0', { tag: DOCS_TAG }, async ({ page, api }) => {
     await openPayment(page, { params: { action: 'PAYMENT_PARTIAL' } });
 
     await amountField(page).fill('0');
     await amountField(page).blur();
 
     await expect(page.getByText('The amount must be greater than 0')).toBeVisible();
+    await captureForDocs(page, {
+      screen: 'screen-page-paiement-validations',
+      view: 'montant-nul',
+      zones: { 'amount-error': page.getByText('The amount must be greater than 0') },
+    });
     expect(api.callsTo('/rest/payment_redirect', 'POST')).toEqual([]);
   });
 
-  test('rejects an amount above the remaining total and the overpayment allowance', async ({
-    page,
-    api,
-  }) => {
-    await openPayment(page, { params: { action: 'PAYMENT_PARTIAL' } });
+  test(
+    'rejects an amount above the remaining total and the overpayment allowance',
+    { tag: DOCS_TAG },
+    async ({ page, api }) => {
+      await openPayment(page, { params: { action: 'PAYMENT_PARTIAL' } });
 
-    await amountField(page).fill('1801');
-    await amountField(page).blur();
+      await amountField(page).fill('1801');
+      await amountField(page).blur();
 
-    await expect(page.getByText('The amount cannot exceed the remaining total')).toBeVisible();
-    expect(api.callsTo('/rest/payment_redirect', 'POST')).toEqual([]);
-  });
+      await expect(page.getByText('The amount cannot exceed the remaining total')).toBeVisible();
+      await captureForDocs(page, {
+        screen: 'screen-page-paiement-validations',
+        view: 'montant-trop-eleve',
+        zones: { 'amount-error': page.getByText('The amount cannot exceed the remaining total') },
+      });
+      expect(api.callsTo('/rest/payment_redirect', 'POST')).toEqual([]);
+    },
+  );
 
   test(
     'asks for a confirmation before paying above the due amount',

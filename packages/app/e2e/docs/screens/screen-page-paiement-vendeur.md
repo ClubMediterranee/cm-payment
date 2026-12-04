@@ -99,6 +99,20 @@ views:
         kind: block
         description: 'Les liens de paiement VoxPay de PARTNERS.'
         rules: [RG-001, RG-004]
+  - id: telephone-desactive
+    title: 'Paiement par téléphone indisponible'
+    description: "Lors d'un appel (référence dans l'adresse), le vendeur GO choisit « Send a bank transfer link » : « By Phone » est grisé, réservé à la carte."
+    metadata:
+      {
+        test: 'seller/contact-choice.e2e.ts › Seller: contact choice › the phone call is disabled for a provider other than a credit card',
+      }
+    zones:
+      - id: contact
+        label: 'How would you like to be contacted?'
+        kind: field
+        input: true
+        description: '« By Email » et « By SMS » restent possibles ; « By Phone » est grisé pour un virement.'
+        rules: [RG-002]
 transitions:
   - { from: lien-paiement, on: 'By SMS', to: lien-paiement-sms }
   - {
